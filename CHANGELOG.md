@@ -13,6 +13,39 @@ un MAJEUR.
 
 ### Ajouté
 
+- **État des services et tarifs des domaines sur l'accueil.** Sous le héros, une ligne dit combien
+  de nœuds publiés sur la page de statut sont en ligne et leur disponibilité mesurée « sur les N
+  derniers jours » ; plus bas, une section « Domaines » liste six extensions en vente au plus, avec
+  leur prix d'enregistrement pour un an, hors taxe, dans la devise de leur grille tarifaire (la
+  commande convertit ensuite dans la devise du client), et un lien vers la recherche de domaine.
+  Chaque bloc se charge à part : le héros n'attend pas leurs données, et un bloc sans donnée est
+  absent, jamais rempli d'un chiffre par défaut. Le comparatif d'offres de l'accueil affiche ses
+  prix dans la devise choisie par le visiteur au sélecteur, comme le catalogue. Le bandeau
+  n'apparaît que si l'instance publie sa page de statut (`STATUS_PAGE_URL` en `http(s)`, variable
+  existante), jamais sous le domaine d'un revendeur, et seulement si les relevés le soutiennent :
+  un relevé de moins de cinq minutes, au moins un jour d'historique et 90 % des relevés attendus.
+  Un worker arrêté fait donc disparaître le bandeau au lieu de laisser « 100 % ». La disponibilité
+  est arrondie par défaut au dixième (99,95 % s'affiche 99,9 %). Deux routes publiques de lecture,
+  sans authentification et hors limiteur global : `GET /api/v1/status/summary` (calcul en cache
+  60 s) et `GET /api/v1/domain-tld-pricing/public` (paginée, un tarif par extension, celui que la
+  recherche et la commande retiennent). Elles ne publient ni libellé de nœud, ni registrar, ni prix
+  de renouvellement ou de transfert. Aucune variable d'environnement nouvelle.
+- **« Créer un compte » dans la navigation de la vitrine**, juste après « Connexion », quand
+  l'inscription publique est ouverte et jamais pour un client déjà connecté. La navigation des
+  gabarits, celle des thèmes livrés, le retire sous le domaine d'un revendeur (l'inscription
+  publique ne rattache pas au revendeur) ; l'en-tête de repli, servi quand le thème actif n'a pas
+  d'enveloppe, le propose encore à cet endroit (écart connu). Les thèmes `classic` et
+  `encre` mettent en avant cette action, ou « Connexion » si l'inscription est fermée, au lieu du
+  dernier lien de la barre, qui devenait une page de l'hébergeur dès qu'il en publiait une. Un
+  thème tiers qui affiche toute la navigation gagne ce lien.
+- **Contrat d'extension `0.37.0`**, additif à une exception annoncée (le lien « Créer un compte »
+  ci-dessus), plancher inchangé (`0.16.0`). Le contexte de l'accueil thémé (`ThemeHomeView`) reçoit
+  `statusSummary`, absent dans les mêmes cas que le bandeau, et `tldPrices`, prix d'enregistrement
+  seulement, tous deux mis en forme dans la locale de l'instance, mention hors taxe comprise. Un
+  thème qui les lit déclare `^0.37.0`. Le thème `encre` les affiche en français, anglais et
+  allemand. Le thème d'exemple « Argile » 2.4.0 gagne deux blocs d'accueil, « État des services »
+  et « Prix des noms de domaine », désactivables et ordonnables au panel, et place « Créer un
+  compte » dans la colonne « Votre compte » de son pied de page.
 - **Réglages de thème liés à la feuille de style** (contrat `0.33.0`). Un réglage de thème peut
   remplacer un token (`token`) ou poser une variable CSS du thème (`cssVar`) ; nouveaux types
   `color` (sélecteur + contraste) et `order` (ordre des blocs, liste déplaçable), curseur pour un
@@ -180,6 +213,11 @@ un MAJEUR.
   Sinon, la saisir dans Paramètres › Extensions avant la mise à jour : sans elle, les e-mails ne
   sont plus que journalisés et le paiement en ligne s'arrête.
 ### Corrigé
+- **Une page démesurée rendait un 500 sur toutes les listes paginées.** `page` n'avait pas de
+  maximum : `GET /kb/articles?page=100000000000000000000` (comme les routes publiques de l'accueil)
+  faisait déborder l'`OFFSET` SQL, bigint hors plage ou notation exponentielle. `page` est borné à
+  1 000 000 (10^8 lignes de décalage au plus à 100 lignes par page) ; au-delà, la route répond 400
+  comme pour tout autre paramètre invalide.
 - **Un changement d'offre nommait les offres « [object Object] ».** La ligne de la facture
   d'ajustement et le motif de l'avoir de rétrogradation interpolaient `Product.name`, un JSON
   localisé, dans une chaîne. Les noms sont désormais résolus dans la langue du client, avec repli sur
