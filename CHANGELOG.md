@@ -180,6 +180,18 @@ un MAJEUR.
   Sinon, la saisir dans Paramètres › Extensions avant la mise à jour : sans elle, les e-mails ne
   sont plus que journalisés et le paiement en ligne s'arrête.
 ### Corrigé
+- **Un changement d'offre nommait les offres « [object Object] ».** La ligne de la facture
+  d'ajustement et le motif de l'avoir de rétrogradation interpolaient `Product.name`, un JSON
+  localisé, dans une chaîne. Les noms sont désormais résolus dans la langue du client, avec repli sur
+  la langue de l'instance, comme les autres documents (`resolveLocalizedText`).
+- **Une commande de domaine figeait le prix brut du registrar en devise de base.** Quand le
+  registrar facture dans une autre devise que celle de l'instance, `baseCurrencyUnitPriceCents`
+  recevait le prix du registrar tel quel au lieu de sa conversion : MRR, ARPU, MRR par client et
+  échéancier des renouvellements s'en trouvaient faussés.
+- **La pénalité de retard fixe n'était pas convertie.** Le montant fixe de la politique est saisi en
+  devise de base : sur une facture en dollars, 10,00 € devenaient 10,00 $, avec une contre-valeur en
+  devise de base fausse. Il est converti dans la devise de la facture, avec la même source de taux
+  que sa contre-valeur de base. Une facture en devise de base ne change pas.
 - **Les options configurables d'un client facturé hors devise de base se renouvelaient au mauvais
   prix.** À la commande, la facture convertissait le delta d'une option dans la devise du client,
   mais la sélection mémorisait la valeur du catalogue, en devise de base ; le renouvellement (et le
