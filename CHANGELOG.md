@@ -13,6 +13,16 @@ un MAJEUR.
 
 ### Ajouté
 
+- **Licence : gratuit jusqu'à 50 clients actifs.** Paramètres › Licence montre les clients actifs
+  (au moins un service non résilié ; une commande compte dès qu'elle est payée), ce que la licence couvre, son échéance et l'identifiant de
+  l'instance, et reçoit une clé payante. Le worker obtient chaque jour la clé de l'instance auprès
+  du serveur de licences (`OPBS_LICENCE_SERVER_URL`, trois données envoyées : identifiant, version,
+  nombre de clients actifs) ; un serveur injoignable n'a aucun effet. Sous licence gratuite, le
+  portail affiche « Propulsé par opbs » (îlot de thème `powered-by`, SDK 0.38.0). Au-delà de ce que
+  couvre la licence, un bandeau prévient dans le panel ; après 30 jours, l'instance refuse la
+  création de produits et les nouvelles commandes, sans jamais toucher à la facturation, aux
+  renouvellements, aux services ni au support. Contrat de licence 1.1.
+
 - **État des services et tarifs des domaines sur l'accueil.** Sous le héros, une ligne dit combien
   de nœuds publiés sur la page de statut sont en ligne et leur disponibilité mesurée « sur les N
   derniers jours » ; plus bas, une section « Domaines » liste six extensions en vente au plus, avec

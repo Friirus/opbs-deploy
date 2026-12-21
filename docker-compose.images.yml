@@ -137,6 +137,9 @@ services:
       IMAP_USER: ${IMAP_USER:-}
       IMAP_PASSWORD: ${IMAP_PASSWORD:-}
       IMAP_MAILBOX: ${IMAP_MAILBOX:-INBOX}
+      # Sans deux-points : une valeur vide dans .env coupe le relevé de licence.
+      OPBS_LICENCE_SERVER_URL: ${OPBS_LICENCE_SERVER_URL-https://licence.opbs.dev}
+      OPBS_VERSION: ${OPBS_VERSION:-latest}
       STATUS_SNAPSHOT_PATH: /snapshot/status.json
       EXTENSIONS_DIR: /extensions
       ATTACHMENTS_S3_BUCKET: ${ATTACHMENTS_S3_BUCKET:-}

@@ -233,6 +233,24 @@ fichier.
 `docker compose down -v`, lui, supprime les volumes de secrets avec la base — c'est une
 réinstallation.
 
+## Licence
+
+opbs est gratuit jusqu'à 50 clients actifs (un client actif a au moins un service non résilié),
+payant au-delà (voir `LICENSE`). Rien à configurer pour la version gratuite : une fois par jour,
+le worker envoie à `OPBS_LICENCE_SERVER_URL` (défaut `https://licence.opbs.dev`) l'identifiant de
+l'instance, sa version et son nombre de clients actifs, et reçoit la clé de l'instance. Aucune
+autre donnée ne part. Si le serveur est injoignable, l'instance continue de fonctionner.
+
+- **Licence payante** : Paramètres › Licence affiche l'identifiant d'instance à communiquer. La
+  clé est ensuite reçue automatiquement au relevé suivant, ou se colle dans ce même écran.
+- **Au-delà de la licence** : un bandeau prévient dans le panel, et l'instance a 30 jours pour
+  régulariser. Ensuite, elle refuse la création d'offres et les nouvelles commandes ; la
+  facturation, les renouvellements, les services et le support continuent. Une migration depuis
+  WHMCS de plus de 50 clients ouvre ces 30 jours le jour de l'import.
+- **L'identifiant d'instance vit dans la base** : une sauvegarde restaurée sur un autre serveur
+  garde sa licence.
+- `OPBS_LICENCE_SERVER_URL=` (vide) coupe tout contact, pour une instance isolée du réseau.
+
 ## Modules tiers
 
 Un module (provisioning, paiement, notification, thème, DNS, registrar, add-on) se dépose dans le
