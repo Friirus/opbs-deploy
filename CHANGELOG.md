@@ -274,6 +274,10 @@ un MAJEUR.
   et celui de la création d'administrateur affichait le corps JSON brut de l'API.
 
 ### Sécurité
+- **Next.js 16.5 et dépendances corrigées.** Next.js passe de 16.3 à 16.5.3 sur les trois
+  applications web : les versions 16.0 à 16.4.0 permettaient une exécution de code à distance sans
+  authentification. Les copies vulnérables de `body-parser`, `multer`, `zod`, `effect` et
+  `cross-spawn` sont forcées vers leur version corrigée ; il ne reste aucun avis élevé ou critique.
 - **Jeton d'installation.** Le premier visiteur de `/setup` après le démarrage devenait
   administrateur de l'instance, et des requêtes simultanées pouvaient en créer plusieurs. La
   création du premier administrateur exige désormais le jeton d'installation (`SETUP_TOKEN`),
