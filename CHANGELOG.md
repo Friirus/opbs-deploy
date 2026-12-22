@@ -232,6 +232,23 @@ un MAJEUR.
   d'ajustement et le motif de l'avoir de rétrogradation interpolaient `Product.name`, un JSON
   localisé, dans une chaîne. Les noms sont désormais résolus dans la langue du client, avec repli sur
   la langue de l'instance, comme les autres documents (`resolveLocalizedText`).
+- **Un changement d'offre laissait les options de l'offre quittée facturées et appliquées.** Les
+  options configurables de l'offre quittée sont désormais retirées et leur part non consommée
+  remboursée au prorata, sur une ligne distincte de la facture d'ajustement ou dans l'avoir ; elles
+  ne sont plus facturées au renouvellement ni réappliquées au redimensionnement, qui ramenait la
+  machine à la RAM de l'option. Les saisies libres (clé SSH, domaine) sont conservées. L'aperçu du
+  portail annonce les options retirées et leur remboursement, au centime près de ce qui est émis.
+  Un renouvellement et un changement d'offre simultanés ne facturent plus un état périmé. Les
+  renouvellements déjà facturés avec les options d'une offre quittée ne sont pas repris : le
+  trop-perçu se rembourse par un avoir émis à la main.
+- **Un client qui résiliait pendant le passage quotidien des renouvellements recevait une facture de
+  plus**, prélevée si une carte était enregistrée. L'abonnement résilié, ou en résiliation à
+  l'échéance, n'est plus facturé.
+- **Textes superposés sur les factures et les avoirs PDF.** Une désignation de plus d'une ligne
+  recouvrait la ligne suivante, et « Facturé à » s'imprimait sur le numéro de TVA de l'hébergeur dès
+  que toutes ses coordonnées étaient renseignées.
+- **Factur-X : une ligne en déduction portait un prix unitaire négatif**, que la norme EN 16931
+  refuse (BR-27). Le signe est porté par la quantité, le total de ligne ne change pas.
 - **Une commande de domaine figeait le prix brut du registrar en devise de base.** Quand le
   registrar facture dans une autre devise que celle de l'instance, `baseCurrencyUnitPriceCents`
   recevait le prix du registrar tel quel au lieu de sa conversion : MRR, ARPU, MRR par client et
