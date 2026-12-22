@@ -282,6 +282,11 @@ un MAJEUR.
 - **L'assistant d'installation affiche les refus.** L'étape Pays et fiscalité passait à la suite
   même quand l'enregistrement était refusé ; le relais `/api/settings` changeait un refus en 500,
   et celui de la création d'administrateur affichait le corps JSON brut de l'API.
+- **Pages de connexion plus larges que l'écran sur téléphone.** Connexion, inscription, mot de passe
+  oublié, retour SSO et invitation dépassaient de quelques dizaines de pixels et se coupaient à
+  gauche ; la carte se limite désormais à la place disponible, avec tous les thèmes.
+- **Notifications du panel muettes pour un lecteur d'écran.** Succès et erreurs s'affichaient en bas
+  de l'écran sans être annoncés.
 
 ### Sécurité
 - **Next.js 16.5 et dépendances corrigées.** Next.js passe de 16.3 à 16.5.3 sur les trois
@@ -295,6 +300,61 @@ un MAJEUR.
   il est comparé en temps constant, la création se fait sous un verrou consultatif Postgres, est
   limitée à 5 essais par minute et inscrite au journal d'audit. Le reverse proxy fourni ferme en
   outre la route directe de l'API sur le domaine public.
+- **Limitation de débit des connexions comptée par visiteur.** Les routes d'authentification
+  (connexion, mot de passe oublié, inscription, SSO, invitation) étaient limitées à 5 essais par
+  minute et par adresse vue par l'API, c'est-à-dire celle du conteneur portail ou du panel : cinq
+  mauvais mots de passe par minute depuis une seule machine refusaient la connexion à tous les
+  clients (ou à tout le staff). La limite compte désormais par IP client réelle, et un second
+  limiteur compte par adresse e-mail visée (10 essais par quart d'heure et par route), sauf sur
+  « mot de passe oublié » : là, il aurait laissé un attaquant épuiser la limite au nom de sa
+  victime. Un seul lien de réinitialisation part au plus toutes les deux minutes par compte. L'IP
+  retenue est le **dernier** élément de `X-Forwarded-For`, celui qu'écrit le reverse proxy, et non
+  plus le premier, que l'appelant choisit : il servait aussi à l'historique de sessions, à la
+  détection de connexion suspecte et à la preuve d'acceptation des CGV. Chaque appel du portail et
+  du panel à l'API relaie désormais l'IP du visiteur, pas seulement ceux qui y pensaient.
+- **Le SSO exige la passkey d'un compte qui n'a qu'elle comme second facteur.** Un client protégé
+  par passkey sans TOTP obtenait une session sur simple présentation de son identité Google ou
+  OIDC. Le portail propose maintenant la passkey après le retour du fournisseur, et les échecs du
+  second facteur SSO comptent au verrouillage du compte.
+- **Routes staff fermées sur le domaine public.** Le `Caddyfile` fourni renvoie 404 sur
+  `/api/v1/auth/staff/*`, les comptes staff, les rôles, les clés d'API et l'impersonation sur le
+  domaine principal et les domaines de revendeurs (le panel les joint par l'adresse interne), et
+  réécrit `X-Forwarded-For` sur `/api/v1/*`. **Hébergeurs sous nginx** : reportez la nouvelle ligne
+  `location` et `proxy_set_header X-Forwarded-For $remote_addr;` de `infra/DEPLOY.md`.
+- **Sessions client révocables.** Le jeton du portail porte l'identifiant de sa session, revérifié
+  à chaque requête : la déconnexion le coupe côté serveur, changer son mot de passe ou son adresse
+  ferme les autres sessions, une réinitialisation les ferme toutes (titulaires, sous-utilisateurs
+  et staff). Les jetons émis avant cette version sont refusés : chaque client se reconnecte une fois.
+- **Un second facteur ne se retire plus sans preuve.** Configurer un TOTP ne remplace plus un TOTP
+  actif (il faut d'abord le désactiver avec un code), supprimer une passkey demande le mot de
+  passe, et chaque ajout ou retrait de facteur est signalé par e-mail. Un code TOTP ne sert
+  qu'une fois.
+- **Emprunt d'identité borné.** Pendant un emprunt, l'agent ne peut ni lier une identité SSO, ni
+  toucher à la 2FA, aux passkeys, au mot de passe, à l'adresse ou à la phrase anti-hameçonnage, ni
+  inviter un sous-utilisateur ; chaque écriture est journalisée à son nom. L'accès tombe dès que
+  l'agent est désactivé ou perd la permission, et l'ouverture re-vérifie sa passkey comme son TOTP.
+  Si cette vérification prend plus de quelques secondes, le navigateur bloque l'ouverture de
+  l'onglet : le panel le dit et affiche un lien vers l'espace du client au lieu de ne rien faire.
+- **Effacement RGPD complet.** Identités SSO, passkeys, sous-utilisateurs et historique de
+  connexions disparaissent avec le compte, qui ne peut plus être rouvert par aucun chemin.
+- **Rôles et clés d'API bornés par l'acteur.** Un agent ne peut attribuer ni modifier un rôle plus
+  étendu que le sien ; une clé d'API n'a que des portées connues, chacune exigeant la permission
+  correspondante chez son créateur, cesse de valoir quand il est désactivé, et sa création comme sa
+  révocation sont journalisées. Une clé existante créée avec une portée inconnue ne donne plus
+  accès à rien.
+- **Divers.** Le journal de l'API n'écrit plus la clé d'API ni le jeton d'aperçu de thème ; le
+  retour SSO n'est accepté que dans le navigateur qui l'a démarré ; le panel refuse les écritures
+  venues d'une autre origine et son affichage en cadre ; les adresses de compte sont normalisées
+  en minuscules (migration incluse) et un changement d'adresse est signalé à l'ancienne, avant
+  d'être enregistré ; le
+  compteur de verrouillage résiste aux tentatives simultanées ; les événements d'authentification
+  staff entrent au journal d'audit.
+- **Dépendances.** Côté API, `body-parser` 2.4.0 et `multer` 2.5.0 ferment deux dénis de
+  service atteignables depuis `/api/v1` ; `nodemailer`, `qs` et `ip-address` reçoivent des
+  correctifs modérés. Avis publiés depuis : `cross-spawn` 7.1.2 (injection de commande sous
+  Windows, critique), `minimatch` 11.0.19 et `effect` 3.22.6 (dénis de service par expression
+  régulière), tous tirés par l'outillage ou Prisma. `pnpm audit --prod` ne signale plus rien de
+  niveau élevé.
 
 ## [1.0.0] - 2026-09-06
 

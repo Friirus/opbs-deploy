@@ -36,6 +36,22 @@
     }
 }
 
+# Connexion staff, comptes staff, rôles, clés d'API et impersonation : le panel les joint par
+# l'adresse interne de l'API, jamais par le domaine public. Ouvertes sur ce dernier, elles restaient
+# offertes au bourrage d'identifiants staff (et un jeton staff volé utilisable de partout) chez un
+# hébergeur qui croit son panel protégé parce qu'il a restreint admin.<DOMAIN> à son VPN. La création
+# du premier administrateur en fait partie (`auth/staff/bootstrap`) : défense en profondeur, la vraie
+# garde reste le jeton d'installation (BootstrapService).
+#
+# L'API accepte n'importe quelle casse et une barre finale : la règle aussi. Même expression que
+# l'exemple nginx de DEPLOY.md. À importer avant `handle /api/v1/*`, Caddy garde l'ordre du fichier.
+(staff_only) {
+    @staff_only path_regexp (?i)^/api/v1/(auth/staff/|users(/|$)|roles(/|$)|permissions(/|$)|api-keys(/|$)|impersonation-sessions/|customers/[^/]+/impersonate)
+    handle @staff_only {
+        respond 404
+    }
+}
+
 # Back-office sur un sous-domaine dédié plutôt qu'un chemin : web-admin utilise des chemins absolus
 # (fetch("/api/..."), router.push("/login")) sans basePath Next.js, donc un préfixe de chemin casserait
 # la navigation et les appels internes. L'hébergeur doit pointer admin.<DOMAIN> vers ce serveur en DNS.
@@ -65,18 +81,18 @@ status.{$DOMAIN:localhost} {
 
 {$DOMAIN:localhost} {
     tls {$TLS_MODE:internal}
-    # La création du premier administrateur passe par le panel (admin.<DOMAIN>/api/setup/bootstrap),
-    # qui joint l'API par son adresse interne : sa route directe n'a rien à faire sur le domaine
-    # public. Défense en profondeur seulement, le relais du panel restant public par nature : la
-    # vraie garde est le jeton d'installation (BootstrapService). Plus spécifique que /api/v1/*,
-    # ce `handle` passe avant lui.
-    handle /api/v1/auth/staff/bootstrap* {
-        respond 404
-    }
+    import staff_only
     # Seul /api/v1/* (préfixe global NestJS) va au backend : web-portal a ses propres routes
     # sous /api/* (login, checkout, orders, ...) qui doivent rester gérées par Next.js.
+    #
+    # `X-Forwarded-For` réécrit avec l'adresse du pair, et `X-Client-User-Agent` (relais réservé
+    # aux BFF du portail et du panel) retiré : un appel direct ne choisit ni l'IP que l'API
+    # enregistre et sur laquelle elle limite les connexions, ni le user-agent relayé.
     handle /api/v1/* {
-        reverse_proxy api:3001
+        reverse_proxy api:3001 {
+            header_up X-Forwarded-For {remote_host}
+            header_up -X-Client-User-Agent
+        }
     }
     handle {
         reverse_proxy web-portal:3003
@@ -114,12 +130,13 @@ http:// {
     tls {$TLS_MODE:internal} {
         on_demand
     }
-    # Même fermeture que sur le domaine principal, voir plus haut.
-    handle /api/v1/auth/staff/bootstrap* {
-        respond 404
-    }
+    # Même partage et mêmes en-têtes que sur le domaine principal, voir plus haut.
+    import staff_only
     handle /api/v1/* {
-        reverse_proxy api:3001
+        reverse_proxy api:3001 {
+            header_up X-Forwarded-For {remote_host}
+            header_up -X-Client-User-Agent
+        }
     }
     handle {
         reverse_proxy web-portal:3003

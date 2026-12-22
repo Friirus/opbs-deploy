@@ -38,7 +38,8 @@ avis d'expiration. Il vérifie que les trois noms pointent vers le serveur, écr
 - **le lien de l'assistant d'installation**, `https://admin.<votredomaine>/setup#token=…`. Le jeton
   qu'il porte prouve que vous avez accès au serveur : sans lui, le premier visiteur de la page
   deviendrait administrateur. Il est aussi écrit dans le journal de l'API tant qu'aucun compte
-  n'existe (`docker compose -p opbs -f docker-compose.images.yml logs api`).
+  n'existe (`docker compose -p opbs -f docker-compose.images.yml logs api`) : si ce journal part
+  vers un outil tiers (agrégateur, support), créez le compte administrateur avant de l'y brancher.
 
 L'assistant crée le compte administrateur, puis règle le pays et la fiscalité, la marque, le
 serveur d'envoi des e-mails (SMTP), une passerelle de paiement et votre premier fournisseur de
@@ -127,18 +128,28 @@ au portail — c'est le même partage que fait le `Caddyfile` fourni) :
 ```nginx
 server {
     server_name votredomaine.fr;
-    location /api/v1/auth/staff/bootstrap { return 404; }
+    location ~* ^/api/v1/(auth/staff/|users(/|$)|roles(/|$)|permissions(/|$)|api-keys(/|$)|impersonation-sessions/|customers/[^/]+/impersonate) { return 404; }
     location /api/v1/ { proxy_pass http://127.0.0.1:3001; }
     location / { proxy_pass http://127.0.0.1:3003; }
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Client-User-Agent "";
 }
 ```
 
-La première ligne `location` ferme la route directe de création du premier administrateur, comme
-le `Caddyfile` fourni : elle ne sert qu'au panel, qui la joint par l'adresse interne. Le jeton
-d'installation reste la vraie garde.
+La première ligne `location` ferme les routes réservées au staff (connexion, comptes, rôles, clés
+d'API, impersonation, création du premier administrateur), comme le `Caddyfile` fourni : seul le
+panel s'en sert, et il les joint par l'adresse interne. Laissées ouvertes, elles offrent le login
+staff au bourrage d'identifiants même quand `admin.<votredomaine>` est restreint à un VPN.
+Gardez `~*` (casse ignorée) : l'API répond aussi bien à `/api/v1/AUTH/staff/login`.
+
+`X-Forwarded-For $remote_addr` remplace la valeur envoyée par le client au lieu de la compléter :
+l'API retient le dernier élément de la chaîne, mais une valeur unique ne laisse rien à
+interpréter. Derrière un CDN (Cloudflare…), restaurez d'abord l'adresse du visiteur avec le module
+`real_ip` (`set_real_ip_from` + `real_ip_header`), sans quoi toutes les connexions partageront
+l'adresse du CDN et sa limite de débit. `X-Client-User-Agent` est réservé au relais interne du
+portail et du panel : vidé ici, un appel direct ne peut pas le poser.
 
 Les domaines de revendeurs (marque blanche) suivent le même partage : leurs pages demandent la
 feuille, les polices et les images du thème sous `/api/v1/` sur leur propre domaine. Un bloc qui les
