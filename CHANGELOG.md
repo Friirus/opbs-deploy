@@ -223,6 +223,36 @@ un MAJEUR.
   Sinon, la saisir dans Paramètres › Extensions avant la mise à jour : sans elle, les e-mails ne
   sont plus que journalisés et le paiement en ligne s'arrête.
 ### Corrigé
+- **Un domaine pris pour dix ans était facturé un an.** La commande facture chaque année : la première
+  au prix d'enregistrement, les suivantes au prix de renouvellement.
+- **Le registrar était appelé dès la commande, avant le paiement.** Un domaine n'est enregistré ou
+  renouvelé qu'une fois sa facture réglée, quel que soit le moyen de paiement, et jamais si elle a été
+  remboursée ou créditée en entier entre-temps. Tant qu'elle ne l'est pas, le domaine est « En attente
+  de paiement » ; l'annuler libère le nom.
+- **Un renouvellement payé autrement que par prélèvement automatique n'était pas transmis au
+  registrar.** Virement, chèque, solde du client ou paiement depuis l'espace client le déclenchent
+  désormais aussi. La facture part 30 jours avant l'expiration, pour laisser le temps de la régler, et
+  la date d'expiration n'avance qu'une fois le domaine réellement renouvelé.
+- **Le renouvellement d'un domaine était facturé au prix d'enregistrement.** Il l'est au prix de
+  renouvellement que le site affiche le jour de la facture. La recherche affiche les prix taxes
+  comprises, pour la durée choisie, dans la devise du client.
+- **Domaines déjà vendus** : la mise à jour signale dans « Domaines à traiter » les renouvellements
+  payés qui n'ont peut-être jamais été transmis au registrar, et les enregistrements restés en attente
+  ou en erreur. À vérifier un par un chez le registrar.
+- **Domaines dans le panel** : l'accueil compte les « Domaines à traiter » et la liste les filtre. La
+  fiche dit où en est la demande, la réponse du registrar, et permet de la relancer, de confirmer une
+  opération faite à la main ou d'y renoncer. « Renouveler sans facturer » remplace « Forcer un
+  renouvellement », qui achetait des années sans dire qu'elles étaient aux frais de l'hébergeur.
+  Un enregistrement refusé est retenté trois fois ; un renouvellement ne l'est jamais seul, il a pu
+  aboutir. **API** : `POST /domains/:id/actions/{retry,complete,abandon}`, filtre
+  `GET /domains?needsStaff=true`, statut `PENDING_PAYMENT`.
+- **Domaines dans l'espace client** : la fiche dit s'il reste une facture à régler, avec son lien, si
+  l'opération est en cours, ou si le domaine ne sera pas renouvelé. Désactiver le renouvellement
+  automatique arrête aussi la facturation et annule la facture de renouvellement encore à régler. Les
+  e-mails de renouvellement et de relance donnent la date d'expiration, et une facture de domaine ne
+  porte plus de pénalité de retard. Un nom au prix particulier (« premium ») ne se commande plus en
+  ligne au tarif ordinaire, et un nom que le registrar ne sait pas vérifier peut enfin être commandé.
+  Le renouvellement anticipé et le changement d'offre ne sont plus proposés pour un domaine.
 - **Une facture déjà réglée ou créditée en partie était prélevée en entier.** Prélèvement
   automatique, relances, bouton « Payer », pointage manuel et pénalité en pourcentage partent du reste
   dû. Un paiement reçu en trop, ou sur une facture annulée entre-temps, va sur le solde du client, qui
