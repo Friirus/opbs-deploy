@@ -37,6 +37,19 @@ un MAJEUR.
 - **La carte utilisée pour payer une offre groupée** est mémorisée, comme pour une autre commande.
 - **Avant la mise à jour**, laisser aboutir les paiements en cours : une page de paiement ouverte sous
   l'ancienne version et réglée sous la nouvelle n'est pas livrée d'elle-même.
+- **Réponses aux tickets par e-mail** (`IMAP_HOST`) : la relève se bloquait au premier message reçu,
+  puis arrêtait le worker, donc aussi la facturation et les mises en service, le temps qu'il redémarre.
+  Un message illisible, ou au HTML démesuré, est maintenant écarté et signalé dans Paramètres › Courrier
+  entrant, sans retenir les suivants. Une réponse envoyée seulement en HTML avec une pièce jointe garde
+  son texte, au lieu d'arriver vide. Les réponses restées non lues dans la boîte rejoignent leur ticket
+  au premier passage après la mise à jour.
+- **Réglages d'un domaine saisis dans le panel** : serveurs de noms, contact titulaire, verrou de
+  transfert et confidentialité WHOIS sont enregistrés, et transmis au registrar quand son module sait
+  le faire (le registrar manuel ne le sait pas : reportez-les chez lui). Le panel annonçait « Domaine
+  mis à jour » sans rien changer : revérifiez ceux que vous aviez modifiés.
+- **Effacement RGPD** : les coordonnées du titulaire disparaissent aussi des domaines du client.
+  L'effacement est refusé tant qu'un enregistrement ou un renouvellement de domaine est en cours. Le
+  registrar garde ses propres coordonnées : le panel rappelle de lui demander de les effacer.
 
 ## [1.3.1] - 2026-12-23
 
