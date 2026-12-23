@@ -11,6 +11,8 @@ un MAJEUR.
 
 ## [Non publié]
 
+## [1.3.0] - 2026-12-23
+
 ### Ajouté
 
 - **Licence : gratuit jusqu'à 50 clients actifs.** Paramètres › Licence montre les clients actifs
@@ -22,6 +24,186 @@ un MAJEUR.
   couvre la licence, un bandeau prévient dans le panel ; après 30 jours, l'instance refuse la
   création de produits et les nouvelles commandes, sans jamais toucher à la facturation, aux
   renouvellements, aux services ni au support. Contrat de licence 1.1.
+
+### Corrigé
+
+- **Un domaine pris pour dix ans était facturé un an.** La commande facture chaque année : la première
+  au prix d'enregistrement, les suivantes au prix de renouvellement.
+- **Le registrar était appelé dès la commande, avant le paiement.** Un domaine n'est enregistré ou
+  renouvelé qu'une fois sa facture réglée, quel que soit le moyen de paiement, et jamais si elle a été
+  remboursée ou créditée en entier entre-temps. Tant qu'elle ne l'est pas, le domaine est « En attente
+  de paiement » ; l'annuler libère le nom.
+- **Un renouvellement payé autrement que par prélèvement automatique n'était pas transmis au
+  registrar.** Virement, chèque, solde du client ou paiement depuis l'espace client le déclenchent
+  désormais aussi. La facture part 30 jours avant l'expiration, pour laisser le temps de la régler, et
+  la date d'expiration n'avance qu'une fois le domaine réellement renouvelé.
+- **Le renouvellement d'un domaine était facturé au prix d'enregistrement.** Il l'est au prix de
+  renouvellement que le site affiche le jour de la facture. La recherche affiche les prix taxes
+  comprises, pour la durée choisie, dans la devise du client.
+- **Domaines déjà vendus** : la mise à jour signale dans « Domaines à traiter » les renouvellements
+  payés qui n'ont peut-être jamais été transmis au registrar, et les enregistrements restés en attente
+  ou en erreur. À vérifier un par un chez le registrar.
+- **Domaines dans le panel** : l'accueil compte les « Domaines à traiter » et la liste les filtre. La
+  fiche dit où en est la demande, la réponse du registrar, et permet de la relancer, de confirmer une
+  opération faite à la main ou d'y renoncer. « Renouveler sans facturer » remplace « Forcer un
+  renouvellement », qui achetait des années sans dire qu'elles étaient aux frais de l'hébergeur.
+  Un enregistrement refusé est retenté trois fois ; un renouvellement ne l'est jamais seul, il a pu
+  aboutir. **API** : `POST /domains/:id/actions/{retry,complete,abandon}`, filtre
+  `GET /domains?needsStaff=true`, statut `PENDING_PAYMENT`.
+- **Domaines dans l'espace client** : la fiche dit s'il reste une facture à régler, avec son lien, si
+  l'opération est en cours, ou si le domaine ne sera pas renouvelé. Désactiver le renouvellement
+  automatique arrête aussi la facturation et annule la facture de renouvellement encore à régler. Les
+  e-mails de renouvellement et de relance donnent la date d'expiration, et une facture de domaine ne
+  porte plus de pénalité de retard. Un nom au prix particulier (« premium ») ne se commande plus en
+  ligne au tarif ordinaire, et un nom que le registrar ne sait pas vérifier peut enfin être commandé.
+  Le renouvellement anticipé et le changement d'offre ne sont plus proposés pour un domaine.
+- **Une facture déjà réglée ou créditée en partie était prélevée en entier.** Prélèvement
+  automatique, relances, bouton « Payer », pointage manuel et pénalité en pourcentage partent du reste
+  dû. Un paiement reçu en trop, ou sur une facture annulée entre-temps, va sur le solde du client, qui
+  en est prévenu par e-mail. Sous 0,50, minimum des passerelles, aucun prélèvement n'est tenté.
+- **Un avoir ne profitait pas au client.** Un avoir réduit d'abord la facture impayée de
+  l'abonnement ; ce que le client avait déjà payé revient sur son solde, dans la limite de ce qu'il a
+  réellement versé. Le solde se déduit seul de la facture suivante de ses services (renouvellement,
+  changement d'offre, option), crédits offerts et parrainage compris ; une nouvelle commande se règle à
+  part. Le client reçoit un e-mail, voit l'avoir et le reste à payer sur sa facture et télécharge le
+  PDF, qui désigne la facture rectifiée par son numéro et sa date.
+- **Avoir créé depuis le panel** : on choisit la facture dans une liste, le montant se saisit en
+  unités et ne peut pas dépasser ce qu'elle permet encore de créditer ; devise et TVA viennent de la
+  facture (l'avoir sortait toujours en euros). Un avoir sans facture n'est plus possible : un geste
+  commercial se fait en créditant le solde du client. **API** : `POST /credit-notes` exige
+  `allocations`, dont la somme vaut `amountCents`.
+- **Litiges.** Une somme déjà rendue au solde par un avoir, dépensée, puis reprise par la banque du
+  client redevient due sur la facture contestée. « Marquer payée » sur une facture contestée dont
+  l'argent est toujours là clôt le litige sans enregistrer un second paiement ; si la banque tranche
+  ensuite pour le client, la facture redevient contestée. Un litige PayPal retiré par l'acheteur
+  n'est plus compté comme perdu ; une issue ambiguë laisse la facture contestée.
+- **Remboursement après un avoir** : la somme que l'avoir avait rendue au solde y est reprise et
+  versée sur la carte, au lieu d'être rendue deux fois. Le panel l'annonce avant de confirmer. Elle
+  quitte le solde avant l'appel au prestataire et y revient s'il refuse. Un panier de plusieurs
+  factures remboursé chez le prestataire est réparti sur elles, au lieu de la première seule.
+- **Avoir : identité et TVA de la facture corrigée**, plus celles du jour. Un client qui avait changé
+  de pays faussait la TVA déclarée par pays. Des avoirs successifs rendent exactement la taxe
+  facturée, au centime. L'avoir d'une période remisée est calculé au prorata de ce qui a été payé,
+  l'offre et chaque option sur leur propre facture.
+  L'export comptable cite la facture corrigée, et une facture annulée ne peut plus recevoir d'avoir.
+- **Solder la dernière facture d'un abonnement résilié ne rallume plus la machine**, quel que soit le
+  moyen de paiement : le service repartait sans plus jamais être facturé ni supprimé.
+- **Deux paiements d'une même facture** : on ne peut plus pointer un règlement à la main pendant
+  qu'un prélèvement est en cours, et un prélèvement qui aboutit sur une facture déjà réglée va au
+  solde du client au lieu de disparaître.
+- **Rapports de TVA et seuil de 10 000 €** : les brouillons n'y comptent plus. Le montant en retard
+  de la liste des clients est le reste dû. L'export RGPD contient les mouvements du solde.
+- **Panier et offre groupée dans une autre devise** : la base taxable est la somme des lignes
+  converties, le total ne s'écarte plus d'un centime de ses lignes.
+- **Contrat d'extension `0.39.0`**, additif : `remainingFormatted`, `paidFormatted`,
+  `returnedFormatted` et `creditNotes` dans les vues de facturation. Les thèmes `encre` et Argile
+  (2.6.0) les affichent.
+- **Factures et avoirs lisibles au-delà de 999 €.** Le PDF écrivait « 1 /234,50 EUR » et mettait un
+  guillemet à la place du signe moins. Il montre aussi ce qu'un avoir a rendu sur le solde du client.
+- **L'historique d'un client appelait « Paiement reçu » l'argent qu'on lui rend.** Il distingue
+  l'encaissement, le remboursement et la somme rendue sur le solde. Le total « Encaissé » de la liste
+  des factures ne compte plus ce qui a été rendu par un avoir.
+- **Panel** : un montant de remboursement illisible remboursait tout, il est refusé et le bouton
+  annonce la somme. Le formulaire d'avoir dit ce qu'il retire du reste à payer et ce qui revient au
+  client. « Clore le litige » remplace « Marquer payée » quand une facture contestée est déjà payée.
+- **Le préavis de renouvellement annonçait un montant trop bas** : le prix de base hors taxe, sans
+  options, suppléments ni TVA. Il annonce le total de la facture à venir, dépassements de quota déjà
+  constatés compris. Un client qui a demandé sa résiliation n'en reçoit plus.
+- **Une facture remisée portait des totaux faux.** Le sous-total hors taxe était celui d'avant
+  remise sur le PDF, dans le fichier Factur-X (que la norme refusait), dans l'export comptable, dans
+  les rapports de TVA (OSS, autoliquidation, sales tax) et dans le suivi du seuil de 10 000 €. Une
+  facture de 20,00 € remisée de 2,00 € affichait 20,00 + 3,60 = 21,60, et l'export comptait 1,60 €
+  de TVA au lieu de 3,60 €. Un export déjà remis au comptable qui contient des factures remisées est
+  à refaire.
+- **Un changement d'offre laissait les options de l'offre quittée facturées et appliquées.** Les
+  options configurables de l'offre quittée sont désormais retirées et leur part non consommée
+  remboursée au prorata, sur une ligne distincte de la facture d'ajustement ou dans l'avoir ; elles
+  ne sont plus facturées au renouvellement ni réappliquées au redimensionnement, qui ramenait la
+  machine à la RAM de l'option. Les saisies libres (clé SSH, domaine) sont conservées. L'aperçu du
+  portail annonce les options retirées et leur remboursement, au centime près de ce qui est émis.
+  Un renouvellement et un changement d'offre simultanés ne facturent plus un état périmé. Les
+  renouvellements déjà facturés avec les options d'une offre quittée ne sont pas repris : le
+  trop-perçu se rembourse par un avoir émis à la main.
+- **Un client qui résiliait pendant le passage quotidien des renouvellements recevait une facture de
+  plus**, prélevée si une carte était enregistrée. L'abonnement résilié, ou en résiliation à
+  l'échéance, n'est plus facturé.
+- **Textes superposés sur les factures et les avoirs PDF.** Une désignation de plus d'une ligne
+  recouvrait la ligne suivante, et « Facturé à » s'imprimait sur le numéro de TVA de l'hébergeur dès
+  que toutes ses coordonnées étaient renseignées.
+- **Factur-X : une ligne en déduction portait un prix unitaire négatif**, que la norme EN 16931
+  refuse (BR-27). Le signe est porté par la quantité, le total de ligne ne change pas.
+- **Pages de connexion plus larges que l'écran sur téléphone.** Connexion, inscription, mot de passe
+  oublié, retour SSO et invitation dépassaient de quelques dizaines de pixels et se coupaient à
+  gauche ; la carte se limite désormais à la place disponible, avec tous les thèmes.
+- **Notifications du panel muettes pour un lecteur d'écran.** Succès et erreurs s'affichaient en bas
+  de l'écran sans être annoncés.
+
+### Sécurité
+
+- **Next.js 16.5 et dépendances corrigées.** Next.js passe de 16.3 à 16.5.3 sur les trois
+  applications web : les versions 16.0 à 16.4.0 permettaient une exécution de code à distance sans
+  authentification. Les copies vulnérables de `body-parser`, `multer`, `zod`, `effect`,
+  `cross-spawn` et `domutils` (lecture des e-mails entrants) sont forcées vers leur version
+  corrigée ; il ne reste aucun avis élevé ou critique.
+- **Limitation de débit des connexions comptée par visiteur.** Les routes d'authentification
+  (connexion, mot de passe oublié, inscription, SSO, invitation) étaient limitées à 5 essais par
+  minute et par adresse vue par l'API, c'est-à-dire celle du conteneur portail ou du panel : cinq
+  mauvais mots de passe par minute depuis une seule machine refusaient la connexion à tous les
+  clients (ou à tout le staff). La limite compte désormais par IP client réelle, et un second
+  limiteur compte par adresse e-mail visée (10 essais par quart d'heure et par route), sauf sur
+  « mot de passe oublié » : là, il aurait laissé un attaquant épuiser la limite au nom de sa
+  victime. Un seul lien de réinitialisation part au plus toutes les deux minutes par compte. L'IP
+  retenue est le **dernier** élément de `X-Forwarded-For`, celui qu'écrit le reverse proxy, et non
+  plus le premier, que l'appelant choisit : il servait aussi à l'historique de sessions, à la
+  détection de connexion suspecte et à la preuve d'acceptation des CGV. Chaque appel du portail et
+  du panel à l'API relaie désormais l'IP du visiteur, pas seulement ceux qui y pensaient.
+- **Le SSO exige la passkey d'un compte qui n'a qu'elle comme second facteur.** Un client protégé
+  par passkey sans TOTP obtenait une session sur simple présentation de son identité Google ou
+  OIDC. Le portail propose maintenant la passkey après le retour du fournisseur, et les échecs du
+  second facteur SSO comptent au verrouillage du compte.
+- **Routes staff fermées sur le domaine public.** Le `Caddyfile` fourni renvoie 404 sur
+  `/api/v1/auth/staff/*`, les comptes staff, les rôles, les clés d'API et l'impersonation sur le
+  domaine principal et les domaines de revendeurs (le panel les joint par l'adresse interne), et
+  réécrit `X-Forwarded-For` sur `/api/v1/*`. **Hébergeurs sous nginx** : reportez la nouvelle ligne
+  `location` et `proxy_set_header X-Forwarded-For $remote_addr;` de `infra/DEPLOY.md`.
+- **Sessions client révocables.** Le jeton du portail porte l'identifiant de sa session, revérifié
+  à chaque requête : la déconnexion le coupe côté serveur, changer son mot de passe ou son adresse
+  ferme les autres sessions, une réinitialisation les ferme toutes (titulaires, sous-utilisateurs
+  et staff). Les jetons émis avant cette version sont refusés : chaque client se reconnecte une fois.
+- **Un second facteur ne se retire plus sans preuve.** Configurer un TOTP ne remplace plus un TOTP
+  actif (il faut d'abord le désactiver avec un code), supprimer une passkey demande le mot de
+  passe, et chaque ajout ou retrait de facteur est signalé par e-mail. Un code TOTP ne sert
+  qu'une fois.
+- **Emprunt d'identité borné.** Pendant un emprunt, l'agent ne peut ni lier une identité SSO, ni
+  toucher à la 2FA, aux passkeys, au mot de passe, à l'adresse ou à la phrase anti-hameçonnage, ni
+  inviter un sous-utilisateur ; chaque écriture est journalisée à son nom. L'accès tombe dès que
+  l'agent est désactivé ou perd la permission, et l'ouverture re-vérifie sa passkey comme son TOTP.
+  Si cette vérification prend plus de quelques secondes, le navigateur bloque l'ouverture de
+  l'onglet : le panel le dit et affiche un lien vers l'espace du client au lieu de ne rien faire.
+- **Effacement RGPD complet.** Identités SSO, passkeys, sous-utilisateurs et historique de
+  connexions disparaissent avec le compte, qui ne peut plus être rouvert par aucun chemin.
+- **Rôles et clés d'API bornés par l'acteur.** Un agent ne peut attribuer ni modifier un rôle plus
+  étendu que le sien ; une clé d'API n'a que des portées connues, chacune exigeant la permission
+  correspondante chez son créateur, cesse de valoir quand il est désactivé, et sa création comme sa
+  révocation sont journalisées. Une clé existante créée avec une portée inconnue ne donne plus
+  accès à rien.
+- **Divers.** Le journal de l'API n'écrit plus la clé d'API ni le jeton d'aperçu de thème ; le
+  retour SSO n'est accepté que dans le navigateur qui l'a démarré ; le panel refuse les écritures
+  venues d'une autre origine et son affichage en cadre ; les adresses de compte sont normalisées
+  en minuscules (migration incluse) et un changement d'adresse est signalé à l'ancienne, avant
+  d'être enregistré ; le
+  compteur de verrouillage résiste aux tentatives simultanées ; les événements d'authentification
+  staff entrent au journal d'audit.
+- **Dépendances.** Côté API, `body-parser` 2.4.0 et `multer` 2.5.0 ferment deux dénis de
+  service atteignables depuis `/api/v1` ; `nodemailer`, `qs` et `ip-address` reçoivent des
+  correctifs modérés. Avis publiés depuis : `cross-spawn` 7.1.2 (injection de commande sous
+  Windows, critique), `minimatch` 11.0.19 et `effect` 3.22.6 (dénis de service par expression
+  régulière), tous tirés par l'outillage ou Prisma. `pnpm audit --prod` ne signale plus rien de
+  niveau élevé.
+
+## [1.2.0] - 2026-10-11
+
+### Ajouté
 
 - **État des services et tarifs des domaines sur l'accueil.** Sous le héros, une ligne dit combien
   de nœuds publiés sur la page de statut sont en ligne et leur disponibilité mesurée « sur les N
@@ -56,6 +238,43 @@ un MAJEUR.
   allemand. Le thème d'exemple « Argile » 2.4.0 gagne deux blocs d'accueil, « État des services »
   et « Prix des noms de domaine », désactivables et ordonnables au panel, et place « Créer un
   compte » dans la colonne « Votre compte » de son pied de page.
+
+### Corrigé
+
+- **Une page démesurée rendait un 500 sur toutes les listes paginées.** `page` n'avait pas de
+  maximum : `GET /kb/articles?page=100000000000000000000` (comme les routes publiques de l'accueil)
+  faisait déborder l'`OFFSET` SQL, bigint hors plage ou notation exponentielle. `page` est borné à
+  1 000 000 (10^8 lignes de décalage au plus à 100 lignes par page) ; au-delà, la route répond 400
+  comme pour tout autre paramètre invalide.
+- **Un changement d'offre nommait les offres « [object Object] ».** La ligne de la facture
+  d'ajustement et le motif de l'avoir de rétrogradation interpolaient `Product.name`, un JSON
+  localisé, dans une chaîne. Les noms sont désormais résolus dans la langue du client, avec repli sur
+  la langue de l'instance, comme les autres documents (`resolveLocalizedText`).
+- **Une commande de domaine figeait le prix brut du registrar en devise de base.** Quand le
+  registrar facture dans une autre devise que celle de l'instance, `baseCurrencyUnitPriceCents`
+  recevait le prix du registrar tel quel au lieu de sa conversion : MRR, ARPU, MRR par client et
+  échéancier des renouvellements s'en trouvaient faussés.
+- **La pénalité de retard fixe n'était pas convertie.** Le montant fixe de la politique est saisi en
+  devise de base : sur une facture en dollars, 10,00 € devenaient 10,00 $, avec une contre-valeur en
+  devise de base fausse. Il est converti dans la devise de la facture, avec la même source de taux
+  que sa contre-valeur de base. Une facture en devise de base ne change pas.
+- **Les options configurables d'un client facturé hors devise de base se renouvelaient au mauvais
+  prix.** À la commande, la facture convertissait le delta d'une option dans la devise du client,
+  mais la sélection mémorisait la valeur du catalogue, en devise de base ; le renouvellement (et le
+  renouvellement anticipé, et le total « prochaine facture » de la fiche client) l'ajoutait tel
+  quel au prix de l'abonnement, déjà converti : 5,00 € d'option devenaient 5,00 $ au lieu de 5,50 $
+  à 1,10, dès la deuxième échéance. Le montant converti est désormais figé sur la sélection à la
+  commande, comme `unitPriceCents` et comme les add-ons, et relu tel quel ; la valeur du catalogue
+  est gardée à part (`baseCurrencyPriceDeltaCents`). Une migration reprend les sélections
+  existantes des abonnements en devise étrangère : le montant de leur toute première facture
+  quand il est identifiable, sinon le rapport entre le prix converti de l'abonnement et son prix
+  de base. Leur prochaine facture de renouvellement reprend donc ce montant ; les factures déjà
+  émises avec l'ancien montant ne sont pas corrigées, une régularisation par avoir reste à la main.
+
+## [1.1.0] - 2026-10-10
+
+### Ajouté
+
 - **Réglages de thème liés à la feuille de style** (contrat `0.33.0`). Un réglage de thème peut
   remplacer un token (`token`) ou poser une variable CSS du thème (`cssVar`) ; nouveaux types
   `color` (sélecteur + contraste) et `order` (ordre des blocs, liste déplaçable), curseur pour un
@@ -182,7 +401,9 @@ un MAJEUR.
   deux sont passables. Un e-mail d'essai part vers l'adresse de l'administrateur
   (`POST /settings/email-test`, `settings.write`) avec des délais courts, et la raison d'un échec
   s'affiche telle quelle — sans module SMTP actif, l'essai échoue au lieu de « réussir » en journal.
+
 ### Changé
+
 - **MAJEUR : les secrets de l'instance ne vont plus dans `.env`.** Mot de passe Postgres,
   `CREDENTIALS_ENCRYPTION_KEY`, secrets JWT et jeton d'installation sont générés au premier
   démarrage par le service `init-secrets`, dans deux volumes hors de la base (`secrets_db`,
@@ -215,148 +436,18 @@ un MAJEUR.
   jusqu'ici l'encadrer (détournement de clic). `WEB_ADMIN_URL` est désormais transmise au service
   `web-portal` par `infra/docker-compose.yml`, avec la même valeur par défaut que pour l'API : aucune
   action requise sur une installation standard.
+
 ### Supprimé
+
 - **MAJEUR : `SMTP_*`, `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET` ne sont plus lues.** SMTP et
   Stripe sont des modules réglés au panel depuis la 1.0.0 ; les services qui recopiaient ces
   variables en base au démarrage (`SmtpAdoptionService`, `StripeAdoptionService`) disparaissent
   avec elles. Une instance démarrée au moins une fois en 1.0.0 a déjà sa configuration en base.
   Sinon, la saisir dans Paramètres › Extensions avant la mise à jour : sans elle, les e-mails ne
   sont plus que journalisés et le paiement en ligne s'arrête.
+
 ### Corrigé
-- **Un domaine pris pour dix ans était facturé un an.** La commande facture chaque année : la première
-  au prix d'enregistrement, les suivantes au prix de renouvellement.
-- **Le registrar était appelé dès la commande, avant le paiement.** Un domaine n'est enregistré ou
-  renouvelé qu'une fois sa facture réglée, quel que soit le moyen de paiement, et jamais si elle a été
-  remboursée ou créditée en entier entre-temps. Tant qu'elle ne l'est pas, le domaine est « En attente
-  de paiement » ; l'annuler libère le nom.
-- **Un renouvellement payé autrement que par prélèvement automatique n'était pas transmis au
-  registrar.** Virement, chèque, solde du client ou paiement depuis l'espace client le déclenchent
-  désormais aussi. La facture part 30 jours avant l'expiration, pour laisser le temps de la régler, et
-  la date d'expiration n'avance qu'une fois le domaine réellement renouvelé.
-- **Le renouvellement d'un domaine était facturé au prix d'enregistrement.** Il l'est au prix de
-  renouvellement que le site affiche le jour de la facture. La recherche affiche les prix taxes
-  comprises, pour la durée choisie, dans la devise du client.
-- **Domaines déjà vendus** : la mise à jour signale dans « Domaines à traiter » les renouvellements
-  payés qui n'ont peut-être jamais été transmis au registrar, et les enregistrements restés en attente
-  ou en erreur. À vérifier un par un chez le registrar.
-- **Domaines dans le panel** : l'accueil compte les « Domaines à traiter » et la liste les filtre. La
-  fiche dit où en est la demande, la réponse du registrar, et permet de la relancer, de confirmer une
-  opération faite à la main ou d'y renoncer. « Renouveler sans facturer » remplace « Forcer un
-  renouvellement », qui achetait des années sans dire qu'elles étaient aux frais de l'hébergeur.
-  Un enregistrement refusé est retenté trois fois ; un renouvellement ne l'est jamais seul, il a pu
-  aboutir. **API** : `POST /domains/:id/actions/{retry,complete,abandon}`, filtre
-  `GET /domains?needsStaff=true`, statut `PENDING_PAYMENT`.
-- **Domaines dans l'espace client** : la fiche dit s'il reste une facture à régler, avec son lien, si
-  l'opération est en cours, ou si le domaine ne sera pas renouvelé. Désactiver le renouvellement
-  automatique arrête aussi la facturation et annule la facture de renouvellement encore à régler. Les
-  e-mails de renouvellement et de relance donnent la date d'expiration, et une facture de domaine ne
-  porte plus de pénalité de retard. Un nom au prix particulier (« premium ») ne se commande plus en
-  ligne au tarif ordinaire, et un nom que le registrar ne sait pas vérifier peut enfin être commandé.
-  Le renouvellement anticipé et le changement d'offre ne sont plus proposés pour un domaine.
-- **Une facture déjà réglée ou créditée en partie était prélevée en entier.** Prélèvement
-  automatique, relances, bouton « Payer », pointage manuel et pénalité en pourcentage partent du reste
-  dû. Un paiement reçu en trop, ou sur une facture annulée entre-temps, va sur le solde du client, qui
-  en est prévenu par e-mail. Sous 0,50, minimum des passerelles, aucun prélèvement n'est tenté.
-- **Un avoir ne profitait pas au client.** Un avoir réduit d'abord la facture impayée de
-  l'abonnement ; ce que le client avait déjà payé revient sur son solde, dans la limite de ce qu'il a
-  réellement versé. Le solde se déduit seul de la facture suivante de ses services (renouvellement,
-  changement d'offre, option), crédits offerts et parrainage compris ; une nouvelle commande se règle à
-  part. Le client reçoit un e-mail, voit l'avoir et le reste à payer sur sa facture et télécharge le
-  PDF, qui désigne la facture rectifiée par son numéro et sa date.
-- **Avoir créé depuis le panel** : on choisit la facture dans une liste, le montant se saisit en
-  unités et ne peut pas dépasser ce qu'elle permet encore de créditer ; devise et TVA viennent de la
-  facture (l'avoir sortait toujours en euros). Un avoir sans facture n'est plus possible : un geste
-  commercial se fait en créditant le solde du client. **API** : `POST /credit-notes` exige
-  `allocations`, dont la somme vaut `amountCents`.
-- **Litiges.** Une somme déjà rendue au solde par un avoir, dépensée, puis reprise par la banque du
-  client redevient due sur la facture contestée. « Marquer payée » sur une facture contestée dont
-  l'argent est toujours là clôt le litige sans enregistrer un second paiement ; si la banque tranche
-  ensuite pour le client, la facture redevient contestée. Un litige PayPal retiré par l'acheteur
-  n'est plus compté comme perdu ; une issue ambiguë laisse la facture contestée.
-- **Remboursement après un avoir** : la somme que l'avoir avait rendue au solde y est reprise et
-  versée sur la carte, au lieu d'être rendue deux fois. Le panel l'annonce avant de confirmer. Elle
-  quitte le solde avant l'appel au prestataire et y revient s'il refuse. Un panier de plusieurs
-  factures remboursé chez le prestataire est réparti sur elles, au lieu de la première seule.
-- **Avoir : identité et TVA de la facture corrigée**, plus celles du jour. Un client qui avait changé
-  de pays faussait la TVA déclarée par pays. Des avoirs successifs rendent exactement la taxe
-  facturée, au centime. L'avoir d'une période remisée est calculé au prorata de ce qui a été payé,
-  l'offre et chaque option sur leur propre facture.
-  L'export comptable cite la facture corrigée, et une facture annulée ne peut plus recevoir d'avoir.
-- **Solder la dernière facture d'un abonnement résilié ne rallume plus la machine**, quel que soit le
-  moyen de paiement : le service repartait sans plus jamais être facturé ni supprimé.
-- **Deux paiements d'une même facture** : on ne peut plus pointer un règlement à la main pendant
-  qu'un prélèvement est en cours, et un prélèvement qui aboutit sur une facture déjà réglée va au
-  solde du client au lieu de disparaître.
-- **Rapports de TVA et seuil de 10 000 €** : les brouillons n'y comptent plus. Le montant en retard
-  de la liste des clients est le reste dû. L'export RGPD contient les mouvements du solde.
-- **Panier et offre groupée dans une autre devise** : la base taxable est la somme des lignes
-  converties, le total ne s'écarte plus d'un centime de ses lignes.
-- **Contrat d'extension `0.39.0`**, additif : `remainingFormatted`, `paidFormatted`,
-  `returnedFormatted` et `creditNotes` dans les vues de facturation. Les thèmes `encre` et Argile
-  (2.6.0) les affichent.
-- **Factures et avoirs lisibles au-delà de 999 €.** Le PDF écrivait « 1 /234,50 EUR » et mettait un
-  guillemet à la place du signe moins. Il montre aussi ce qu'un avoir a rendu sur le solde du client.
-- **L'historique d'un client appelait « Paiement reçu » l'argent qu'on lui rend.** Il distingue
-  l'encaissement, le remboursement et la somme rendue sur le solde. Le total « Encaissé » de la liste
-  des factures ne compte plus ce qui a été rendu par un avoir.
-- **Panel** : un montant de remboursement illisible remboursait tout, il est refusé et le bouton
-  annonce la somme. Le formulaire d'avoir dit ce qu'il retire du reste à payer et ce qui revient au
-  client. « Clore le litige » remplace « Marquer payée » quand une facture contestée est déjà payée.
-- **Le préavis de renouvellement annonçait un montant trop bas** : le prix de base hors taxe, sans
-  options, suppléments ni TVA. Il annonce le total de la facture à venir, dépassements de quota déjà
-  constatés compris. Un client qui a demandé sa résiliation n'en reçoit plus.
-- **Une facture remisée portait des totaux faux.** Le sous-total hors taxe était celui d'avant
-  remise sur le PDF, dans le fichier Factur-X (que la norme refusait), dans l'export comptable, dans
-  les rapports de TVA (OSS, autoliquidation, sales tax) et dans le suivi du seuil de 10 000 €. Une
-  facture de 20,00 € remisée de 2,00 € affichait 20,00 + 3,60 = 21,60, et l'export comptait 1,60 €
-  de TVA au lieu de 3,60 €. Un export déjà remis au comptable qui contient des factures remisées est
-  à refaire.
-- **Une page démesurée rendait un 500 sur toutes les listes paginées.** `page` n'avait pas de
-  maximum : `GET /kb/articles?page=100000000000000000000` (comme les routes publiques de l'accueil)
-  faisait déborder l'`OFFSET` SQL, bigint hors plage ou notation exponentielle. `page` est borné à
-  1 000 000 (10^8 lignes de décalage au plus à 100 lignes par page) ; au-delà, la route répond 400
-  comme pour tout autre paramètre invalide.
-- **Un changement d'offre nommait les offres « [object Object] ».** La ligne de la facture
-  d'ajustement et le motif de l'avoir de rétrogradation interpolaient `Product.name`, un JSON
-  localisé, dans une chaîne. Les noms sont désormais résolus dans la langue du client, avec repli sur
-  la langue de l'instance, comme les autres documents (`resolveLocalizedText`).
-- **Un changement d'offre laissait les options de l'offre quittée facturées et appliquées.** Les
-  options configurables de l'offre quittée sont désormais retirées et leur part non consommée
-  remboursée au prorata, sur une ligne distincte de la facture d'ajustement ou dans l'avoir ; elles
-  ne sont plus facturées au renouvellement ni réappliquées au redimensionnement, qui ramenait la
-  machine à la RAM de l'option. Les saisies libres (clé SSH, domaine) sont conservées. L'aperçu du
-  portail annonce les options retirées et leur remboursement, au centime près de ce qui est émis.
-  Un renouvellement et un changement d'offre simultanés ne facturent plus un état périmé. Les
-  renouvellements déjà facturés avec les options d'une offre quittée ne sont pas repris : le
-  trop-perçu se rembourse par un avoir émis à la main.
-- **Un client qui résiliait pendant le passage quotidien des renouvellements recevait une facture de
-  plus**, prélevée si une carte était enregistrée. L'abonnement résilié, ou en résiliation à
-  l'échéance, n'est plus facturé.
-- **Textes superposés sur les factures et les avoirs PDF.** Une désignation de plus d'une ligne
-  recouvrait la ligne suivante, et « Facturé à » s'imprimait sur le numéro de TVA de l'hébergeur dès
-  que toutes ses coordonnées étaient renseignées.
-- **Factur-X : une ligne en déduction portait un prix unitaire négatif**, que la norme EN 16931
-  refuse (BR-27). Le signe est porté par la quantité, le total de ligne ne change pas.
-- **Une commande de domaine figeait le prix brut du registrar en devise de base.** Quand le
-  registrar facture dans une autre devise que celle de l'instance, `baseCurrencyUnitPriceCents`
-  recevait le prix du registrar tel quel au lieu de sa conversion : MRR, ARPU, MRR par client et
-  échéancier des renouvellements s'en trouvaient faussés.
-- **La pénalité de retard fixe n'était pas convertie.** Le montant fixe de la politique est saisi en
-  devise de base : sur une facture en dollars, 10,00 € devenaient 10,00 $, avec une contre-valeur en
-  devise de base fausse. Il est converti dans la devise de la facture, avec la même source de taux
-  que sa contre-valeur de base. Une facture en devise de base ne change pas.
-- **Les options configurables d'un client facturé hors devise de base se renouvelaient au mauvais
-  prix.** À la commande, la facture convertissait le delta d'une option dans la devise du client,
-  mais la sélection mémorisait la valeur du catalogue, en devise de base ; le renouvellement (et le
-  renouvellement anticipé, et le total « prochaine facture » de la fiche client) l'ajoutait tel
-  quel au prix de l'abonnement, déjà converti : 5,00 € d'option devenaient 5,00 $ au lieu de 5,50 $
-  à 1,10, dès la deuxième échéance. Le montant converti est désormais figé sur la sélection à la
-  commande, comme `unitPriceCents` et comme les add-ons, et relu tel quel ; la valeur du catalogue
-  est gardée à part (`baseCurrencyPriceDeltaCents`). Une migration reprend les sélections
-  existantes des abonnements en devise étrangère : le montant de leur toute première facture
-  quand il est identifiable, sinon le rapport entre le prix converti de l'abonnement et son prix
-  de base. Leur prochaine facture de renouvellement reprend donc ce montant ; les factures déjà
-  émises avec l'ancien montant ne sont pas corrigées, une régularisation par avoir reste à la main.
+
 - **`pnpm check-mirrors` ne regardait plus qu'une partie des fichiers.** Son contrôle
   `LocalizedText` retirait les littéraux de chaîne **avant** les commentaires : un backtick écrit
   dans un commentaire — `` `settings` `` dans une phrase, ce que font tous les en-têtes de ce dépôt
@@ -387,18 +478,9 @@ un MAJEUR.
 - **L'assistant d'installation affiche les refus.** L'étape Pays et fiscalité passait à la suite
   même quand l'enregistrement était refusé ; le relais `/api/settings` changeait un refus en 500,
   et celui de la création d'administrateur affichait le corps JSON brut de l'API.
-- **Pages de connexion plus larges que l'écran sur téléphone.** Connexion, inscription, mot de passe
-  oublié, retour SSO et invitation dépassaient de quelques dizaines de pixels et se coupaient à
-  gauche ; la carte se limite désormais à la place disponible, avec tous les thèmes.
-- **Notifications du panel muettes pour un lecteur d'écran.** Succès et erreurs s'affichaient en bas
-  de l'écran sans être annoncés.
 
 ### Sécurité
-- **Next.js 16.5 et dépendances corrigées.** Next.js passe de 16.3 à 16.5.3 sur les trois
-  applications web : les versions 16.0 à 16.4.0 permettaient une exécution de code à distance sans
-  authentification. Les copies vulnérables de `body-parser`, `multer`, `zod`, `effect`,
-  `cross-spawn` et `domutils` (lecture des e-mails entrants) sont forcées vers leur version
-  corrigée ; il ne reste aucun avis élevé ou critique.
+
 - **Jeton d'installation.** Le premier visiteur de `/setup` après le démarrage devenait
   administrateur de l'instance, et des requêtes simultanées pouvaient en créer plusieurs. La
   création du premier administrateur exige désormais le jeton d'installation (`SETUP_TOKEN`),
@@ -406,61 +488,6 @@ un MAJEUR.
   il est comparé en temps constant, la création se fait sous un verrou consultatif Postgres, est
   limitée à 5 essais par minute et inscrite au journal d'audit. Le reverse proxy fourni ferme en
   outre la route directe de l'API sur le domaine public.
-- **Limitation de débit des connexions comptée par visiteur.** Les routes d'authentification
-  (connexion, mot de passe oublié, inscription, SSO, invitation) étaient limitées à 5 essais par
-  minute et par adresse vue par l'API, c'est-à-dire celle du conteneur portail ou du panel : cinq
-  mauvais mots de passe par minute depuis une seule machine refusaient la connexion à tous les
-  clients (ou à tout le staff). La limite compte désormais par IP client réelle, et un second
-  limiteur compte par adresse e-mail visée (10 essais par quart d'heure et par route), sauf sur
-  « mot de passe oublié » : là, il aurait laissé un attaquant épuiser la limite au nom de sa
-  victime. Un seul lien de réinitialisation part au plus toutes les deux minutes par compte. L'IP
-  retenue est le **dernier** élément de `X-Forwarded-For`, celui qu'écrit le reverse proxy, et non
-  plus le premier, que l'appelant choisit : il servait aussi à l'historique de sessions, à la
-  détection de connexion suspecte et à la preuve d'acceptation des CGV. Chaque appel du portail et
-  du panel à l'API relaie désormais l'IP du visiteur, pas seulement ceux qui y pensaient.
-- **Le SSO exige la passkey d'un compte qui n'a qu'elle comme second facteur.** Un client protégé
-  par passkey sans TOTP obtenait une session sur simple présentation de son identité Google ou
-  OIDC. Le portail propose maintenant la passkey après le retour du fournisseur, et les échecs du
-  second facteur SSO comptent au verrouillage du compte.
-- **Routes staff fermées sur le domaine public.** Le `Caddyfile` fourni renvoie 404 sur
-  `/api/v1/auth/staff/*`, les comptes staff, les rôles, les clés d'API et l'impersonation sur le
-  domaine principal et les domaines de revendeurs (le panel les joint par l'adresse interne), et
-  réécrit `X-Forwarded-For` sur `/api/v1/*`. **Hébergeurs sous nginx** : reportez la nouvelle ligne
-  `location` et `proxy_set_header X-Forwarded-For $remote_addr;` de `infra/DEPLOY.md`.
-- **Sessions client révocables.** Le jeton du portail porte l'identifiant de sa session, revérifié
-  à chaque requête : la déconnexion le coupe côté serveur, changer son mot de passe ou son adresse
-  ferme les autres sessions, une réinitialisation les ferme toutes (titulaires, sous-utilisateurs
-  et staff). Les jetons émis avant cette version sont refusés : chaque client se reconnecte une fois.
-- **Un second facteur ne se retire plus sans preuve.** Configurer un TOTP ne remplace plus un TOTP
-  actif (il faut d'abord le désactiver avec un code), supprimer une passkey demande le mot de
-  passe, et chaque ajout ou retrait de facteur est signalé par e-mail. Un code TOTP ne sert
-  qu'une fois.
-- **Emprunt d'identité borné.** Pendant un emprunt, l'agent ne peut ni lier une identité SSO, ni
-  toucher à la 2FA, aux passkeys, au mot de passe, à l'adresse ou à la phrase anti-hameçonnage, ni
-  inviter un sous-utilisateur ; chaque écriture est journalisée à son nom. L'accès tombe dès que
-  l'agent est désactivé ou perd la permission, et l'ouverture re-vérifie sa passkey comme son TOTP.
-  Si cette vérification prend plus de quelques secondes, le navigateur bloque l'ouverture de
-  l'onglet : le panel le dit et affiche un lien vers l'espace du client au lieu de ne rien faire.
-- **Effacement RGPD complet.** Identités SSO, passkeys, sous-utilisateurs et historique de
-  connexions disparaissent avec le compte, qui ne peut plus être rouvert par aucun chemin.
-- **Rôles et clés d'API bornés par l'acteur.** Un agent ne peut attribuer ni modifier un rôle plus
-  étendu que le sien ; une clé d'API n'a que des portées connues, chacune exigeant la permission
-  correspondante chez son créateur, cesse de valoir quand il est désactivé, et sa création comme sa
-  révocation sont journalisées. Une clé existante créée avec une portée inconnue ne donne plus
-  accès à rien.
-- **Divers.** Le journal de l'API n'écrit plus la clé d'API ni le jeton d'aperçu de thème ; le
-  retour SSO n'est accepté que dans le navigateur qui l'a démarré ; le panel refuse les écritures
-  venues d'une autre origine et son affichage en cadre ; les adresses de compte sont normalisées
-  en minuscules (migration incluse) et un changement d'adresse est signalé à l'ancienne, avant
-  d'être enregistré ; le
-  compteur de verrouillage résiste aux tentatives simultanées ; les événements d'authentification
-  staff entrent au journal d'audit.
-- **Dépendances.** Côté API, `body-parser` 2.4.0 et `multer` 2.5.0 ferment deux dénis de
-  service atteignables depuis `/api/v1` ; `nodemailer`, `qs` et `ip-address` reçoivent des
-  correctifs modérés. Avis publiés depuis : `cross-spawn` 7.1.2 (injection de commande sous
-  Windows, critique), `minimatch` 11.0.19 et `effect` 3.22.6 (dénis de service par expression
-  régulière), tous tirés par l'outillage ou Prisma. `pnpm audit --prod` ne signale plus rien de
-  niveau élevé.
 
 ## [1.0.0] - 2026-09-06
 

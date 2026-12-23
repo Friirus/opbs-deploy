@@ -1,0 +1,175 @@
+CONTRAT DE LICENCE UTILISATEUR FINAL — opbs
+
+Copyright (c) 2026 Corentin Muhlheim. Tous droits réservés.
+
+Version 1.1 — 21 décembre 2026.
+Rédigé en français ; la version française fait foi.
+
+
+PRÉAMBULE
+
+opbs est un logiciel propriétaire. Il est mis à disposition sous les conditions
+ci-dessous, qui autorisent son exploitation commerciale — y compris gratuitement en
+dessous d'un certain volume — mais interdisent sa redistribution.
+
+L'installation ou l'utilisation du Logiciel vaut acceptation du présent contrat.
+
+
+ARTICLE 1 — DÉFINITIONS
+
+« Titulaire » : Corentin Muhlheim, auteur et détenteur des droits patrimoniaux sur le
+Logiciel.
+
+« Logiciel » : le code source et les fichiers du dépôt opbs, à l'exception des
+composants placés sous une licence distincte, lesquels comportent leur propre fichier
+LICENSE (voir article 6).
+
+« Licencié » : la personne physique ou morale qui installe ou utilise le Logiciel.
+
+« Instance » : un déploiement du Logiciel exploité par un même Licencié, quelle que
+soit sa répartition sur un ou plusieurs serveurs.
+
+« Client actif » : un compte client enregistré dans une Instance et disposant d'au
+moins un abonnement non résilié. Un compte sans abonnement, ou dont tous les
+abonnements sont résiliés, n'est pas compté ; les retards de paiement, les impayés et
+les suspensions sont sans effet sur ce décompte. Une commande dont le service n'est
+pas encore livré compte dès qu'elle est payée ; tant qu'elle n'est ni payée ni livrée,
+elle n'est pas comptée.
+
+« Extension » : un module écrit par un tiers contre le contrat public défini par le
+paquet @opbs/extension-sdk, et chargé par le Logiciel selon les modalités décrites
+dans EXTENSIONS.md.
+
+
+ARTICLE 2 — CONCESSION DE LICENCE
+
+Le Titulaire concède au Licencié un droit non exclusif, non cessible et révocable
+d'installer et d'exploiter le Logiciel, y compris à des fins commerciales.
+
+Ce droit est concédé par Instance : chaque Instance requiert sa propre licence.
+
+La licence est gratuite pour une Instance comptant au plus cinquante (50) Clients
+actifs. Au-delà de ce seuil, l'exploitation de l'Instance requiert une licence payante,
+selon le tarif en vigueur au jour de sa souscription.
+
+Sous licence gratuite, le portail client de l'Instance affiche la mention « propulsé par
+opbs » (ou sa traduction). Seule une licence payante en autorise le retrait.
+
+Le franchissement du seuil n'interrompt ni la facturation, ni la livraison des services,
+ni le support assurés par l'Instance à ses propres clients. Il ouvre un délai de trente
+(30) jours pendant lequel le Licencié régularise sa situation. À l'issue de ce délai, et
+jusqu'à régularisation, l'Instance n'accepte plus de nouvelles commandes ni la création
+de nouvelles offres ; la facturation et le renouvellement des abonnements existants, la
+livraison des services et le support se poursuivent.
+
+
+ARTICLE 3 — DROIT DE MODIFICATION
+
+Le Licencié est autorisé à modifier le Logiciel pour ses besoins propres, sur les
+Instances couvertes par une licence valide, gratuite comprise.
+
+Les modifications restent soumises aux interdictions de l'article 4 et emportent les
+conséquences prévues à l'article 7.
+
+
+ARTICLE 4 — INTERDICTIONS
+
+Il est interdit au Licencié :
+
+a) de redistribuer, publier, mettre en ligne, prêter, louer, revendre ou communiquer à
+   un tiers tout ou partie du Logiciel, sous forme originale ou modifiée, y compris par
+   dépôt sur un service d'hébergement de code, public ou privé ;
+
+b) de fournir à un tiers un service consistant à mettre le Logiciel à sa disposition,
+   sauf accord écrit préalable du Titulaire ;
+
+c) de contourner, neutraliser ou altérer le dispositif de vérification de licence, le
+   décompte des Clients actifs ou les mentions de propriété intellectuelle ;
+
+d) de supprimer ou modifier les mentions de paternité, de copyright et de licence
+   figurant dans le Logiciel.
+
+L'exploitation d'une Instance par le Licencié pour servir ses propres clients ne
+constitue pas une redistribution au sens du a), ni un service au sens du b) : c'est
+l'usage même pour lequel le Logiciel est conçu.
+
+
+ARTICLE 5 — VÉRIFICATION DE LICENCE
+
+Chaque Instance requiert une clé de licence, y compris lorsque la licence est gratuite.
+La clé gratuite est obtenue automatiquement par l'Instance auprès du Titulaire ; son
+indisponibilité temporaire n'empêche pas l'exploitation d'une Instance sous le seuil
+gratuit.
+
+Le Logiciel peut comporter un dispositif vérifiant périodiquement la validité de cette
+clé auprès du Titulaire. Les seules données transmises à cette occasion sont
+l'identifiant de l'Instance, sa version et le nombre de Clients actifs, à l'exclusion de
+toute donnée relative aux clients du Licencié.
+
+Le Titulaire peut demander au Licencié, une fois par an au plus, de justifier du nombre
+de Clients actifs de ses Instances.
+
+
+ARTICLE 6 — EXTENSIONS
+
+Le paquet @opbs/extension-sdk est publié séparément sous licence MIT et n'est pas
+soumis au présent contrat.
+
+Une Extension n'est pas une œuvre dérivée du Logiciel. Son auteur en conserve la pleine
+propriété et la distribue sous la licence de son choix, libre ou commerciale, sans
+autorisation ni redevance.
+
+Le Titulaire n'assume aucune responsabilité quant aux Extensions écrites par des tiers,
+ni quant à leurs effets sur une Instance.
+
+
+ARTICLE 7 — SUPPORT ET GARANTIE
+
+Le support et la garantie éventuellement souscrits ne s'appliquent qu'à une Instance
+exécutant le Logiciel non modifié. Le Titulaire peut exiger le rétablissement d'une
+version d'origine avant tout diagnostic.
+
+Le Logiciel est fourni « en l'état ». Dans les limites permises par le droit applicable,
+le Titulaire ne garantit pas qu'il est exempt d'erreurs ni qu'il répond à un usage
+particulier.
+
+
+ARTICLE 8 — RESPONSABILITÉ
+
+Dans les limites permises par le droit applicable, la responsabilité du Titulaire au
+titre du présent contrat ne peut excéder les sommes effectivement versées par le
+Licencié au cours des douze (12) mois précédant le fait générateur. Elle est exclue pour
+les dommages indirects, notamment la perte de données, de chiffre d'affaires ou de
+clientèle.
+
+Les présentes limitations ne s'appliquent pas en cas de dol, de faute lourde, ni dans
+les cas où la loi les écarte.
+
+
+ARTICLE 9 — STABILITÉ TARIFAIRE
+
+Le tarif applicable à une licence payante est celui en vigueur au jour de sa
+souscription. Il demeure inchangé pendant toute la durée d'exécution ininterrompue de
+l'abonnement correspondant.
+
+Une évolution du tarif ne s'applique qu'aux licences souscrites après son entrée en
+vigueur, ou reprises après interruption.
+
+
+ARTICLE 10 — DURÉE ET RÉSILIATION
+
+Le présent contrat prend effet à la première installation du Logiciel et demeure en
+vigueur tant que le Licencié l'utilise.
+
+Le Titulaire peut le résilier de plein droit en cas de manquement à l'article 4, après
+mise en demeure restée sans effet pendant trente (30) jours.
+
+La résiliation emporte cessation du droit d'exploiter le Logiciel. Le Licencié conserve
+l'intégralité de ses propres données, dont le Titulaire ne revendique aucun droit, et
+dispose d'un délai raisonnable pour les exporter.
+
+
+ARTICLE 11 — DROIT APPLICABLE
+
+Le présent contrat est soumis au droit français. À défaut de résolution amiable, tout
+litige relève de la compétence des tribunaux français.
