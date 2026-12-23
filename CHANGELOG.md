@@ -11,6 +11,33 @@ un MAJEUR.
 
 ## [Non publié]
 
+### Corrigé
+
+- **Une commande payée est livrée et facturée quel que soit le moyen de paiement.** Avec PayPal, dLocal
+  Go, Mercado Pago, Midtrans et PayU Europe, l'argent était encaissé sans créer ni service ni facture.
+- **Une commande payée est livrée telle que le client l'a passée**, même si l'offre, une option, le code
+  promo ou la devise ont changé ou disparu pendant qu'il payait. La facture porte la somme payée.
+- **Une commande payée deux fois** n'est livrée qu'une fois ; le second paiement va au solde du client.
+- **Stock limité** : une commande qui demande à elle seule plus d'exemplaires qu'il n'en reste est
+  refusée avant le paiement.
+- **Mise en service perdue** : si l'instance s'arrêtait juste après un paiement, le service restait « en
+  attente » pour toujours. La notification suivante du prestataire le relance.
+- **PayPal et Midtrans** : un paiement en cours de vérification ou refusé n'est plus pris pour un
+  paiement reçu. **Midtrans** n'encaisse que des roupies : une autre devise est refusée, au lieu d'être
+  débitée au même chiffre en roupies.
+- **dLocal Go** : une panne passagère au moment de vérifier un paiement ne le fait plus perdre.
+- **Mercado Pago** : la référence envoyée respecte le format qu'il impose, faute de quoi il pouvait
+  refuser d'ouvrir le paiement.
+- **Commandes en attente de paiement** : gardées 200 jours, le temps qu'un lien de paiement reste
+  utilisable, quel que soit le réglage « Paniers abandonnés ». Une offre ou une option qu'elles
+  désignent ne peut pas être supprimée d'ici là, seulement retirée de la vente. Elles figurent dans
+  l'export et le registre RGPD, et sont effacées avec le client.
+- **Fusionner deux fiches client** échouait dès que la fiche absorbée avait commandé en ligne, exercé un
+  droit RGPD ou reçu une zone DNS.
+- **La carte utilisée pour payer une offre groupée** est mémorisée, comme pour une autre commande.
+- **Avant la mise à jour**, laisser aboutir les paiements en cours : une page de paiement ouverte sous
+  l'ancienne version et réglée sous la nouvelle n'est pas livrée d'elle-même.
+
 ## [1.3.1] - 2026-12-23
 
 ### Corrigé
