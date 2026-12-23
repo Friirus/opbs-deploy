@@ -10,7 +10,7 @@
 # Utilisation : `bash install.sh` (pose le .env, démarre, affiche le lien d'installation), ou à la
 # main, depuis le dossier qui porte ce fichier (la racine du dépôt de déploiement `opbs-deploy`) —
 # Compose y lit seul le .env facultatif posé à côté :
-#   OPBS_VERSION=1.3.0 docker compose -p opbs -f docker-compose.images.yml up -d
+#   OPBS_VERSION=1.3.1 docker compose -p opbs -f docker-compose.images.yml up -d
 #
 # `OPBS_VERSION` doit correspondre à un tag publié par `.github/workflows/release-images.yml`
 # (déclenché par un tag git `vX.Y.Z`) ; par défaut `latest` suit la dernière publication sur main.

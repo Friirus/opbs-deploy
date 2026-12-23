@@ -11,6 +11,14 @@ un MAJEUR.
 
 ## [Non publié]
 
+## [1.3.1] - 2026-12-23
+
+### Corrigé
+
+- **Images plus légères.** Elles ne contiennent plus que le programme compilé : le code source des
+  paquets internes, les tests et le cache de compilation y étaient restés. Aucun changement de
+  comportement.
+
 ## [1.3.0] - 2026-12-23
 
 ### Ajouté

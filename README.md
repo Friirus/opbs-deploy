@@ -61,7 +61,7 @@ OPBS_DOMAIN=hebergeur.fr OPBS_ACME_EMAIL=contact@hebergeur.fr \
 dernière publication). À la main, le même démarrage s'écrit, depuis ce dossier :
 
 ```bash
-OPBS_VERSION=1.3.0 docker compose -p opbs -f docker-compose.images.yml up -d
+OPBS_VERSION=1.3.1 docker compose -p opbs -f docker-compose.images.yml up -d
 ```
 
 Compose lit le `.env` posé à côté du fichier compose, s'il existe. Sans lui, l'instance démarre sur
