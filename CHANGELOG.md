@@ -223,6 +223,64 @@ un MAJEUR.
   Sinon, la saisir dans Paramètres › Extensions avant la mise à jour : sans elle, les e-mails ne
   sont plus que journalisés et le paiement en ligne s'arrête.
 ### Corrigé
+- **Une facture déjà réglée ou créditée en partie était prélevée en entier.** Prélèvement
+  automatique, relances, bouton « Payer », pointage manuel et pénalité en pourcentage partent du reste
+  dû. Un paiement reçu en trop, ou sur une facture annulée entre-temps, va sur le solde du client, qui
+  en est prévenu par e-mail. Sous 0,50, minimum des passerelles, aucun prélèvement n'est tenté.
+- **Un avoir ne profitait pas au client.** Un avoir réduit d'abord la facture impayée de
+  l'abonnement ; ce que le client avait déjà payé revient sur son solde, dans la limite de ce qu'il a
+  réellement versé. Le solde se déduit seul de la facture suivante de ses services (renouvellement,
+  changement d'offre, option), crédits offerts et parrainage compris ; une nouvelle commande se règle à
+  part. Le client reçoit un e-mail, voit l'avoir et le reste à payer sur sa facture et télécharge le
+  PDF, qui désigne la facture rectifiée par son numéro et sa date.
+- **Avoir créé depuis le panel** : on choisit la facture dans une liste, le montant se saisit en
+  unités et ne peut pas dépasser ce qu'elle permet encore de créditer ; devise et TVA viennent de la
+  facture (l'avoir sortait toujours en euros). Un avoir sans facture n'est plus possible : un geste
+  commercial se fait en créditant le solde du client. **API** : `POST /credit-notes` exige
+  `allocations`, dont la somme vaut `amountCents`.
+- **Litiges.** Une somme déjà rendue au solde par un avoir, dépensée, puis reprise par la banque du
+  client redevient due sur la facture contestée. « Marquer payée » sur une facture contestée dont
+  l'argent est toujours là clôt le litige sans enregistrer un second paiement ; si la banque tranche
+  ensuite pour le client, la facture redevient contestée. Un litige PayPal retiré par l'acheteur
+  n'est plus compté comme perdu ; une issue ambiguë laisse la facture contestée.
+- **Remboursement après un avoir** : la somme que l'avoir avait rendue au solde y est reprise et
+  versée sur la carte, au lieu d'être rendue deux fois. Le panel l'annonce avant de confirmer. Elle
+  quitte le solde avant l'appel au prestataire et y revient s'il refuse. Un panier de plusieurs
+  factures remboursé chez le prestataire est réparti sur elles, au lieu de la première seule.
+- **Avoir : identité et TVA de la facture corrigée**, plus celles du jour. Un client qui avait changé
+  de pays faussait la TVA déclarée par pays. Des avoirs successifs rendent exactement la taxe
+  facturée, au centime. L'avoir d'une période remisée est calculé au prorata de ce qui a été payé,
+  l'offre et chaque option sur leur propre facture.
+  L'export comptable cite la facture corrigée, et une facture annulée ne peut plus recevoir d'avoir.
+- **Solder la dernière facture d'un abonnement résilié ne rallume plus la machine**, quel que soit le
+  moyen de paiement : le service repartait sans plus jamais être facturé ni supprimé.
+- **Deux paiements d'une même facture** : on ne peut plus pointer un règlement à la main pendant
+  qu'un prélèvement est en cours, et un prélèvement qui aboutit sur une facture déjà réglée va au
+  solde du client au lieu de disparaître.
+- **Rapports de TVA et seuil de 10 000 €** : les brouillons n'y comptent plus. Le montant en retard
+  de la liste des clients est le reste dû. L'export RGPD contient les mouvements du solde.
+- **Panier et offre groupée dans une autre devise** : la base taxable est la somme des lignes
+  converties, le total ne s'écarte plus d'un centime de ses lignes.
+- **Contrat d'extension `0.39.0`**, additif : `remainingFormatted`, `paidFormatted`,
+  `returnedFormatted` et `creditNotes` dans les vues de facturation. Les thèmes `encre` et Argile
+  (2.6.0) les affichent.
+- **Factures et avoirs lisibles au-delà de 999 €.** Le PDF écrivait « 1 /234,50 EUR » et mettait un
+  guillemet à la place du signe moins. Il montre aussi ce qu'un avoir a rendu sur le solde du client.
+- **L'historique d'un client appelait « Paiement reçu » l'argent qu'on lui rend.** Il distingue
+  l'encaissement, le remboursement et la somme rendue sur le solde. Le total « Encaissé » de la liste
+  des factures ne compte plus ce qui a été rendu par un avoir.
+- **Panel** : un montant de remboursement illisible remboursait tout, il est refusé et le bouton
+  annonce la somme. Le formulaire d'avoir dit ce qu'il retire du reste à payer et ce qui revient au
+  client. « Clore le litige » remplace « Marquer payée » quand une facture contestée est déjà payée.
+- **Le préavis de renouvellement annonçait un montant trop bas** : le prix de base hors taxe, sans
+  options, suppléments ni TVA. Il annonce le total de la facture à venir, dépassements de quota déjà
+  constatés compris. Un client qui a demandé sa résiliation n'en reçoit plus.
+- **Une facture remisée portait des totaux faux.** Le sous-total hors taxe était celui d'avant
+  remise sur le PDF, dans le fichier Factur-X (que la norme refusait), dans l'export comptable, dans
+  les rapports de TVA (OSS, autoliquidation, sales tax) et dans le suivi du seuil de 10 000 €. Une
+  facture de 20,00 € remisée de 2,00 € affichait 20,00 + 3,60 = 21,60, et l'export comptait 1,60 €
+  de TVA au lieu de 3,60 €. Un export déjà remis au comptable qui contient des factures remisées est
+  à refaire.
 - **Une page démesurée rendait un 500 sur toutes les listes paginées.** `page` n'avait pas de
   maximum : `GET /kb/articles?page=100000000000000000000` (comme les routes publiques de l'accueil)
   faisait déborder l'`OFFSET` SQL, bigint hors plage ou notation exponentielle. `page` est borné à
@@ -308,8 +366,9 @@ un MAJEUR.
 ### Sécurité
 - **Next.js 16.5 et dépendances corrigées.** Next.js passe de 16.3 à 16.5.3 sur les trois
   applications web : les versions 16.0 à 16.4.0 permettaient une exécution de code à distance sans
-  authentification. Les copies vulnérables de `body-parser`, `multer`, `zod`, `effect` et
-  `cross-spawn` sont forcées vers leur version corrigée ; il ne reste aucun avis élevé ou critique.
+  authentification. Les copies vulnérables de `body-parser`, `multer`, `zod`, `effect`,
+  `cross-spawn` et `domutils` (lecture des e-mails entrants) sont forcées vers leur version
+  corrigée ; il ne reste aucun avis élevé ou critique.
 - **Jeton d'installation.** Le premier visiteur de `/setup` après le démarrage devenait
   administrateur de l'instance, et des requêtes simultanées pouvaient en créer plusieurs. La
   création du premier administrateur exige désormais le jeton d'installation (`SETUP_TOKEN`),
