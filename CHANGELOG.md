@@ -22,6 +22,11 @@ un MAJEUR.
   ni payer tant qu'aucun prestataire n'est actif. Relisez aussi les textes où un IBAN a pu être saisi :
   pied de facture, mentions légales, CGV, modèles d'e-mail, pages de contenu. Supprimez enfin vos
   anciennes sauvegardes quand vous n'en aurez plus besoin : elles contiennent encore l'ancien.
+- **Cartes et mandats des clients.** opbs ne garde plus la marque, les derniers chiffres ni l'échéance : il
+  les relit chez le prestataire quand la page s'affiche, et la mise à jour efface ce qui était gardé. Si le
+  prestataire ne répond pas, ou si la carte n'existe plus chez lui, la page le dit. Un module de paiement
+  installé par vos soins doit savoir relire une carte (`describeStoredMethod`), sinon elle s'affiche sans
+  détail. Vos anciennes sauvegardes, celle d'avant la mise à jour comprise, contiennent encore ces détails.
 - **Marquer payées plusieurs factures d'un coup.** Chaque paiement a sa propre référence chez le
   prestataire. La relance groupée reste.
 
@@ -49,6 +54,16 @@ un MAJEUR.
 
 ### Corrigé
 
+- **Effacement d'un client refusé :** sa carte était retirée chez le prestataire avant le refus, et son
+  renouvellement suivant échouait. Le contrôle passe désormais avant.
+- **Clients inactifs anonymisés automatiquement :** leurs cartes restaient chez le prestataire. Elles y sont
+  retirées d'abord, même si vous avez désactivé ce prestataire depuis ; s'il ne répond pas, le client est
+  anonymisé au passage suivant. Si vous avez supprimé son module, effacez le client depuis sa fiche.
+- **Carte restée chez le prestataire** après un effacement : le journal d'audit donne les références qui
+  permettent de la retirer à la main.
+- **Archive de données au format CSV :** il y manquait les moyens de paiement et les mouvements du solde.
+- **Registre des traitements :** il disait les e-mails non conservés après l'envoi, alors qu'une copie est
+  gardée jusqu'à l'effacement du client.
 - **Un code promo ne sert plus qu'à une commande par client.** On pouvait en ouvrir plusieurs avec le
   même code, puis les payer toutes avec la remise. Le code est retenu dès l'ouverture de la commande et
   rendu si elle est annulée ou expire. Le nombre maximal d'utilisations compte aussi les commandes en
