@@ -11,7 +11,32 @@ un MAJEUR.
 
 ## [Non publié]
 
+### Ajouté
+
+- **Une commande en ligne reste payable 7 jours**, durée réglable de 1 à 30 jours dans Paramètres ›
+  Factures et annoncée au client avant qu'il paie. Pendant ce délai elle garde son prix, son code promo
+  et ses exemplaires. Le client la retrouve dans son panier, où il peut la payer ou l'annuler ; « Panier »
+  rejoint le menu de l'espace client. La page de paiement ne reste pas ouverte au-delà, à une heure près
+  au pire, chez Stripe, Mercado Pago, Midtrans, Razorpay, PayU Europe et dLocal Go. Payée plus tard
+  malgré tout, par exemple avec PayPal, la commande est livrée. Si vos CGV annoncent une autre durée,
+  réglez la même.
+- **La liste des produits** dit combien d'exemplaires d'une offre limitée sont retenus par des commandes
+  non payées.
+- Un panier compte 50 articles au plus : une seule commande ne peut plus bloquer un grand stock.
+
 ### Corrigé
+
+- **Un code promo ne sert plus qu'à une commande par client.** On pouvait en ouvrir plusieurs avec le
+  même code, puis les payer toutes avec la remise. Le code est retenu dès l'ouverture de la commande et
+  rendu si elle est annulée ou expire. Le nombre maximal d'utilisations compte aussi les commandes en
+  attente. Une commande annulée puis payée malgré tout, alors que son code a servi ailleurs, n'est pas
+  livrée : la somme va au solde du client.
+- **Stock limité** : deux clients ne peuvent plus commander le même dernier exemplaire. Il est retenu dès
+  l'ouverture de la commande, et jusqu'à son expiration même si le client l'annule : sa page de paiement
+  peut encore servir.
+- **dLocal Go et PayU Europe** : une seconde tentative de paiement de la même facture était refusée,
+  parce que la référence envoyée au prestataire était la même.
+- **Fusionner deux fiches client** garde les codes promo déjà utilisés par la fiche absorbée.
 
 - **Une commande payée est livrée et facturée quel que soit le moyen de paiement.** Avec PayPal, dLocal
   Go, Mercado Pago, Midtrans et PayU Europe, l'argent était encaissé sans créer ni service ni facture.
@@ -28,8 +53,8 @@ un MAJEUR.
 - **dLocal Go** : une panne passagère au moment de vérifier un paiement ne le fait plus perdre.
 - **Mercado Pago** : la référence envoyée respecte le format qu'il impose, faute de quoi il pouvait
   refuser d'ouvrir le paiement.
-- **Commandes en attente de paiement** : gardées 200 jours, le temps qu'un lien de paiement reste
-  utilisable, quel que soit le réglage « Paniers abandonnés ». Une offre ou une option qu'elles
+- **Commandes en attente de paiement** : gardées 60 jours après leur expiration, le temps qu'un paiement
+  tardif soit confirmé, quel que soit le réglage « Paniers abandonnés ». Une offre ou une option qu'elles
   désignent ne peut pas être supprimée d'ici là, seulement retirée de la vente. Elles figurent dans
   l'export et le registre RGPD, et sont effacées avec le client.
 - **Fusionner deux fiches client** échouait dès que la fiche absorbée avait commandé en ligne, exercé un
