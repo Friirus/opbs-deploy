@@ -11,8 +11,31 @@ un MAJEUR.
 
 ## [Non publié]
 
+### Retiré
+
+- **Virement, chèque et espèces.** opbs n'encaisse plus rien lui-même et ne garde aucune information de
+  paiement : tout passe par un prestataire (Stripe, PayPal, Mollie…). Le module « Virement bancaire »,
+  l'IBAN de la fiche société et son impression au pied des factures disparaissent ; la mise à jour les
+  efface de la base.
+- **Avant de mettre à jour, si vous encaissiez par virement :** activez un prestataire dans Paramètres ›
+  Encaissement, et marquez payées les factures déjà réglées. Ensuite, vos clients ne pourront ni commander
+  ni payer tant qu'aucun prestataire n'est actif. Relisez aussi les textes où un IBAN a pu être saisi :
+  pied de facture, mentions légales, CGV, modèles d'e-mail, pages de contenu. Supprimez enfin vos
+  anciennes sauvegardes quand vous n'en aurez plus besoin : elles contiennent encore l'ancien.
+- **Marquer payées plusieurs factures d'un coup.** Chaque paiement a sa propre référence chez le
+  prestataire. La relance groupée reste.
+
 ### Ajouté
 
+- **Sans prestataire de paiement qui fonctionne, le panel le dit** dès la mise en route, puis en tête de
+  l'accueil et dans Paramètres › Encaissement. Vos clients lisent qu'aucun paiement n'est possible pour le
+  moment, avec un lien pour vous écrire s'ils sont connectés. Relances, pénalités et suspensions se
+  mettent en pause, et le décompte des délais ne reprend qu'au retour d'un prestataire. L'accueil dit
+  aussi quand le worker n'a chargé aucun de vos prestataires et qu'il faut le redémarrer.
+- **Une facture marquée payée avec la transaction d'une autre se voit** dans son historique dès que le
+  prestataire annonce ce paiement pour l'autre facture. Tant que le prestataire n'a pas confirmé un
+  paiement marqué à la main, il se rembourse depuis son tableau de bord et non depuis le panel : une
+  référence mal recopiée rendrait l'argent à quelqu'un d'autre.
 - **Une commande en ligne reste payable 7 jours**, durée réglable de 1 à 30 jours dans Paramètres ›
   Factures et annoncée au client avant qu'il paie. Pendant ce délai elle garde son prix, son code promo
   et ses exemplaires. Le client la retrouve dans son panier, où il peut la payer ou l'annuler ; « Panier »

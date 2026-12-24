@@ -16,8 +16,9 @@ données), sur son VPS/serveur dédié.
   Les trois sont nécessaires : avec un `TLS_MODE` réglé sur une adresse e-mail, Caddy demande un
   certificat pour chacun, et un nom sans DNS le fait échouer en boucle jusqu'à buter sur les
   limites de taux de Let's Encrypt.
-- Un compte Stripe si vous voulez le prélèvement automatique à l'échéance (facultatif : sans lui,
-  vous facturez et encaissez quand même, par virement/chèque/espèces pointés à la main).
+- Un compte chez un prestataire de paiement (Stripe, PayPal, Mollie…). opbs n'encaisse rien lui-même :
+  l'instance s'installe sans, mais vos clients ne pourront ni commander ni régler une facture tant
+  qu'aucun prestataire n'est actif.
 
 ## Installation
 
@@ -42,7 +43,7 @@ avis d'expiration. Il vérifie que les trois noms pointent vers le serveur, écr
   vers un outil tiers (agrégateur, support), créez le compte administrateur avant de l'y brancher.
 
 L'assistant crée le compte administrateur, puis règle le pays et la fiscalité, la marque, le
-serveur d'envoi des e-mails (SMTP), une passerelle de paiement et votre premier fournisseur de
+serveur d'envoi des e-mails (SMTP), un prestataire de paiement et votre premier fournisseur de
 provisioning. Tout est facultatif sauf le compte, et tout se retrouve ensuite dans Paramètres.
 
 **Aucun secret n'est à saisir.** Le mot de passe de la base, la clé de chiffrement, les secrets de
