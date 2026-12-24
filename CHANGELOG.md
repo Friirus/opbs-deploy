@@ -32,6 +32,13 @@ un MAJEUR.
 
 ### Ajouté
 
+- **Le client voit le total exact avant de payer** : options, frais de mise en service, remise et TVA
+  compris, dans sa devise. Panier, commande depuis le catalogue, offre groupée et commande passée par un
+  revendeur. Un visiteur sans compte lit une estimation. Si un prix change pendant qu'il lit, la commande
+  ne part pas : il voit le nouveau total et confirme. Un code promo refusé l'est dans la langue du client.
+- **Un e-mail au client quand son paiement n'aboutit pas à une livraison** : somme incomplète, autre devise,
+  ou code promo déjà utilisé. Il dit où est l'argent. Un nouvel événement, `order.not_delivered`, prévient vos
+  webhooks et vos canaux de notification.
 - **Sans prestataire de paiement qui fonctionne, le panel le dit** dès la mise en route, puis en tête de
   l'accueil et dans Paramètres › Encaissement. Vos clients lisent qu'aucun paiement n'est possible pour le
   moment, avec un lien pour vous écrire s'ils sont connectés. Relances, pénalités et suspensions se
@@ -45,9 +52,9 @@ un MAJEUR.
   Factures et annoncée au client avant qu'il paie. Pendant ce délai elle garde son prix, son code promo
   et ses exemplaires. Le client la retrouve dans son panier, où il peut la payer ou l'annuler ; « Panier »
   rejoint le menu de l'espace client. La page de paiement ne reste pas ouverte au-delà, à une heure près
-  au pire, chez Stripe, Mercado Pago, Midtrans, Razorpay, PayU Europe et dLocal Go. Payée plus tard
-  malgré tout, par exemple avec PayPal, la commande est livrée. Si vos CGV annoncent une autre durée,
-  réglez la même.
+  au pire, chez Stripe, Mercado Pago, Midtrans, Razorpay, PayU Europe et dLocal Go ; PayPal n'encaisse
+  pas une commande expirée. Payée plus tard malgré tout, par exemple avec Mollie, elle est livrée. Si vos
+  CGV annoncent une autre durée, réglez la même.
 - **La liste des produits** dit combien d'exemplaires d'une offre limitée sont retenus par des commandes
   non payées.
 - Un panier compte 50 articles au plus : une seule commande ne peut plus bloquer un grand stock.
@@ -69,12 +76,28 @@ un MAJEUR.
   rendu si elle est annulée ou expire. Le nombre maximal d'utilisations compte aussi les commandes en
   attente. Une commande annulée puis payée malgré tout, alors que son code a servi ailleurs, n'est pas
   livrée : la somme va au solde du client.
+- **Un code promo expiré ou désactivé ne marche plus sur une commande en attente.** La commande cesse d'être
+  payable à la fin du code, et le client en est prévenu avant de commander. Un code « valable jusqu'au 31 »
+  vaut maintenant toute la journée du 31 ; il s'arrêtait la veille à minuit. Les codes déjà créés gardent leur
+  ancienne heure de fin. La liste des codes dit maintenant lesquels ont expiré.
+- **Annuler une commande ferme sa page de paiement** chez Stripe, Razorpay, PayU Europe, Mercado Pago,
+  Midtrans et Mollie, quand le prestataire l'accepte encore. La reprendre ferme l'ancienne page, pour ne pas
+  payer deux fois. Avec PayPal, la commande est revérifiée juste avant l'encaissement : annulée, expirée ou
+  au code promo terminé, rien n'est débité et le client l'apprend par e-mail.
+- **Le montant reçu est comparé au prix.** Une commande payée en partie, ou dans une autre devise, n'est pas
+  livrée : la somme va au solde du client. Remboursée ensuite chez le prestataire, elle quitte ce solde. Une
+  facture payée en partie reste due du reste. Seul Coinbase Commerce n'annonce pas la somme reçue.
+- **Stripe, prélèvement SEPA** : une commande était livrée avant l'arrivée de l'argent. Elle l'est maintenant
+  à sa réception, et une facture en cours de prélèvement n'ouvre plus de nouvelle page de paiement. Si la
+  banque refuse, le client reçoit un e-mail et sa commande reste payable.
 - **Stock limité** : deux clients ne peuvent plus commander le même dernier exemplaire. Il est retenu dès
   l'ouverture de la commande, et jusqu'à son expiration même si le client l'annule : sa page de paiement
   peut encore servir.
 - **dLocal Go et PayU Europe** : une seconde tentative de paiement de la même facture était refusée,
   parce que la référence envoyée au prestataire était la même.
 - **Fusionner deux fiches client** garde les codes promo déjà utilisés par la fiche absorbée.
+- **Nettoyage quotidien des données :** il s'arrêtait en route après l'effacement de certains clients qui
+  avaient fait une demande RGPD. Il garde aussi la trace d'une somme reçue et portée au solde.
 
 - **Une commande payée est livrée et facturée quel que soit le moyen de paiement.** Avec PayPal, dLocal
   Go, Mercado Pago, Midtrans et PayU Europe, l'argent était encaissé sans créer ni service ni facture.

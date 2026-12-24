@@ -81,8 +81,8 @@ Stripe, endpoint `https://<votredomaine>/api/v1/webhooks/payments/stripe` (Déve
 | Événement | Effet dans l'instance |
 |---|---|
 | `checkout.session.completed` | règle la facture ou la commande payée sur la page Stripe, ou enregistre une carte |
-| `payment_intent.succeeded` | règle un renouvellement automatique, en particulier un prélèvement SEPA parti « en cours » |
-| `payment_intent.payment_failed` | marque ce prélèvement échoué, le recouvrement le reprend à son prochain passage |
+| `payment_intent.succeeded` | annonce l'argent d'un prélèvement SEPA parti « en cours » : règle la facture ou le renouvellement, livre la commande |
+| `payment_intent.payment_failed` | marque ce prélèvement échoué : le recouvrement reprend la facture à son prochain passage, le client d'une commande est prévenu par e-mail |
 | `charge.dispute.created` | passe la facture en « contestée » |
 | `charge.dispute.closed` | litige gagné : la facture redevient réglée ; perdu : elle reste contestée, à traiter |
 | `refund.created` | enregistre un remboursement fait depuis le tableau de bord Stripe |
